@@ -1,0 +1,88 @@
+.header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    min-height: 76px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 12px clamp(16px, 3vw, 36px);
+    border-bottom: 1px solid #e6ece8;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 4px 16px rgba(20, 45, 28, 0.05);
+    backdrop-filter: blur(12px);
+}
+
+.identity {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
+    color: #23392b;
+}
+
+.eyebrow {
+    color: #438257;
+    font-size: 0.67rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+
+.identity strong {
+    overflow: hidden;
+    font-size: 0.96rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.role {
+    color: #77847a;
+    font-size: 0.76rem;
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    white-space: nowrap;
+}
+
+.actions a,
+.actions button {
+    padding: 9px 12px;
+    border: 1px solid #dce5de;
+    border-radius: 7px;
+    color: #285d38;
+    background: #fff;
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.actions a:hover,
+.actions button:hover {
+    border-color: #9dc2a5;
+    background: #f3f8f4;
+}
+
+@media (max-width: 650px) {
+    .header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .actions {
+        width: 100%;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .actions a,
+    .actions button {
+        padding: 8px 10px;
+    }
+}

@@ -1,0 +1,328 @@
+.section {
+    padding: 72px 0;
+    background: linear-gradient(180deg, #f8fcf9, #fff 42%);
+}
+
+.container {
+    min-height: 220px;
+}
+
+.heading {
+    margin-bottom: 32px;
+    text-align: center;
+}
+
+.eyebrow {
+    margin: 0 0 8px;
+    color: #438054;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+}
+
+.heading h2 {
+    margin: 0;
+    color: #173d2b;
+    font-size: clamp(24px, 3vw, 34px);
+    font-weight: 750;
+}
+
+.heading > p:last-child {
+    margin: 9px 0 0;
+    color: #718078;
+    font-size: 14px;
+}
+
+.state {
+    display: grid;
+    min-height: 140px;
+    place-content: center;
+    gap: 12px;
+    color: #718078;
+    text-align: center;
+}
+
+.state p {
+    margin: 0;
+}
+
+.state button,
+.backButton {
+    justify-self: center;
+    padding: 8px 13px;
+    border: 1px solid #d5e4d8;
+    border-radius: 7px;
+    background: #fff;
+    color: #28623d;
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.albumGrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.albumCard {
+    display: block;
+    overflow: hidden;
+    padding: 0;
+    border: 1px solid #e4ebe5;
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: 0 8px 22px rgb(23 61 43 / 6%);
+    color: inherit;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.albumCard:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 15px 32px rgb(23 61 43 / 12%);
+}
+
+.albumCover {
+    position: relative;
+    display: grid;
+    aspect-ratio: 4 / 3;
+    place-items: center;
+    overflow: hidden;
+    background: #e8f1ea;
+}
+
+.albumCover img,
+.photo img {
+    object-fit: cover;
+    transition: transform 250ms ease;
+}
+
+.albumCard:hover .albumCover img,
+.photo:hover img {
+    transform: scale(1.04);
+}
+
+.coverPlaceholder {
+    color: #9ab6a0;
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+
+.photoCount {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    padding: 5px 9px;
+    border: 1px solid rgb(255 255 255 / 55%);
+    border-radius: 999px;
+    background: rgb(21 44 29 / 72%);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.albumInfo {
+    display: grid;
+    gap: 5px;
+    padding: 15px 17px 17px;
+}
+
+.albumInfo strong {
+    overflow: hidden;
+    color: #20372a;
+    font-size: 15px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.albumInfo > span:not(.viewAlbum) {
+    color: #78847c;
+    font-size: 11px;
+}
+
+.viewAlbum {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 5px;
+    color: #28623d;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.albumHeading {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.backButton {
+    justify-self: start;
+}
+
+.albumHeading > div {
+    text-align: right;
+}
+
+.albumHeading h3 {
+    margin: 0;
+    color: #20372a;
+    font-size: 20px;
+}
+
+.albumHeading p {
+    margin: 4px 0 0;
+    color: #78847c;
+    font-size: 12px;
+}
+
+.photoGrid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.photo {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: #edf2ee;
+    cursor: pointer;
+}
+
+.modalBackdrop {
+    position: fixed;
+    z-index: 3000;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgb(8 18 30 / 86%);
+}
+
+.modal {
+    display: grid;
+    width: min(100%, 1100px);
+    max-height: 94vh;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #111814;
+    box-shadow: 0 24px 80px rgb(0 0 0 / 40%);
+}
+
+.modalHeading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 16px;
+    color: #fff;
+}
+
+.modalHeading > div {
+    display: grid;
+    gap: 3px;
+}
+
+.modalHeading strong {
+    font-size: 13px;
+}
+
+.modalHeading span {
+    color: #c1ccc4;
+    font-size: 10px;
+}
+
+.modalHeading button {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: #2a362e;
+    color: #fff;
+    cursor: pointer;
+    font-size: 22px;
+}
+
+.modalImage {
+    position: relative;
+    min-height: 200px;
+    height: min(72vh, 760px);
+    background: #080c09;
+}
+
+.modalImage img {
+    object-fit: contain;
+}
+
+.modalControls {
+    display: flex;
+    justify-content: space-between;
+    padding: 11px 16px;
+}
+
+.modalControls button {
+    padding: 7px 10px;
+    border: 1px solid #445148;
+    border-radius: 6px;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    font-size: 11px;
+}
+
+@media (max-width: 900px) {
+    .albumGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .photoGrid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .section {
+        padding: 52px 0;
+    }
+
+    .albumGrid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .photoGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .albumHeading {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .albumHeading > div {
+        text-align: left;
+    }
+
+    .modalBackdrop {
+        padding: 10px;
+    }
+
+    .modalImage {
+        height: 68vh;
+    }
+}

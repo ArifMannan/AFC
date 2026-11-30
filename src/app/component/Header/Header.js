@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 
@@ -40,16 +41,11 @@ const Header = () => {
                                 <div className="nav__content">
                                     <div className="nav__logo">
                                         <Link href="/">
-                                            <img
+                                            <Image
                                                 alt="Logo"
-                                                loading="lazy"
                                                 width={50}
                                                 height={70}
-                                                decoding="async"
-                                                data-nimg={1}
-                                                style={{ color: "transparent" }}
                                                 className='project-logo'
-
                                                 src="/static/images/logo.jpeg"
                                             />
                                         </Link>
@@ -61,16 +57,11 @@ const Header = () => {
                                     <div className={`nav__menu ${openCollapsed ? "nav__menu-active" : "false"}`}>
                                         <div className="nav__menu-logo d-flex d-xl-none">
                                             <Link href="/">
-                                                <img
+                                                <Image
                                                     alt="Logo"
-                                                    loading="lazy"
                                                     width={50}
                                                     height={70}
-                                                    decoding="async"
-                                                    data-nimg={1}
-                                                    style={{ color: "transparent" }}
                                                     className='project-logo'
-
                                                     src="/static/images/logo.jpeg"
                                                 />
                                             </Link>
@@ -115,7 +106,6 @@ const Header = () => {
                                                 </ul> */}
                                             </li>
                                             <li className="nav__menu-item nav__menu-item--dropdown">
-
                                                 <Link className="nav__menu-link false" href={'/our-members'}>Our Members</Link>
 
 
@@ -139,14 +129,18 @@ const Header = () => {
                                                 </ul> */}
                                             </li>
 
+                                            <li className="nav__menu-item nav__menu-item--dropdown">
+                                                <Link className="nav__menu-link false" href="/notices">Notice</Link>
+                                            </li>
 
                                             <li className="nav__menu-item nav__menu-item--dropdown">
-                                                <a
-                                                    className="nav__menu-link "
-                                                    href="URL:void(0)"
-                                                >
+                                                <Link className="nav__menu-link false" href="/admit-card">Admit Card</Link>
+                                            </li>
+
+                                            <li className="nav__menu-item nav__menu-item--dropdown">
+                                                <Link className="nav__menu-link " href="/blogs">
                                                     Our Blogs
-                                                </a>
+                                                </Link>
                                                 {/* <ul className="nav__dropdown false">
                                                     <li>
                                                         <a
@@ -231,7 +225,7 @@ const Header = () => {
                                                     <li>
                                                         <a
                                                             className="nav__dropdown-item hide-nav"
-                                                            href="join-club"
+                                                            href="/#join-club"
                                                         >
                                                             Join Club
                                                         </a>
@@ -263,15 +257,12 @@ const Header = () => {
                                                 </ul> */}
                                             </li>
                                             <li className="nav__menu-item d-block d-md-none">
-                                                <Link className='cmn-button cmn-button--secondary' href="/admin">
+                                                <Link className='cmn-button cmn-button--secondary' href="/auth/signin">
                                                     Sign In
                                                 </Link>
                                                 <Link className='cmn-button cmn-button--frist' href="/auth/signup">
                                                     Sign Up
                                                 </Link>
-
-
-
                                             </li>
                                         </ul>
                                         <div className="social">
@@ -292,7 +283,7 @@ const Header = () => {
                                     <div className="nav__uncollapsed">
 
                                         <div className="nav__uncollapsed-item d-none d-md-flex">
-                                            <Link className='cmn-button cmn-button--secondary' href="/admin">
+                                            <Link className='cmn-button cmn-button--secondary' href="/auth/signin">
                                                 Sign In
                                             </Link>
                                             <Link className='cmn-button cmn-button--frist' href="/auth/signup">

@@ -1,0 +1,378 @@
+.page {
+    min-height: 100vh;
+    padding: 34px clamp(16px, 4vw, 46px) 56px;
+    background: #f5f7f6;
+}
+
+.header {
+    margin-bottom: 24px;
+}
+
+.eyebrow {
+    margin: 0 0 7px;
+    color: #398052;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+}
+
+.header h1 {
+    margin: 0;
+    color: #173d2b;
+    font-size: clamp(26px, 3vw, 36px);
+    font-weight: 700;
+}
+
+.header > p:last-child {
+    max-width: 660px;
+    margin: 8px 0 0;
+    color: #718078;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.error,
+.success {
+    margin: 0 0 16px;
+    padding: 12px 15px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.error {
+    border: 1px solid #f1c8c8;
+    background: #fff2f2;
+    color: #9a2929;
+}
+
+.success {
+    border: 1px solid #c9e6d0;
+    background: #effaf2;
+    color: #24643a;
+}
+
+.form {
+    display: grid;
+    gap: 16px;
+    margin-bottom: 30px;
+    padding: clamp(18px, 3vw, 28px);
+    border: 1px solid #e4ebe5;
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgb(21 48 32 / 5%);
+}
+
+.form h2,
+.sectionHeading h2 {
+    margin: 0;
+    color: #20372a;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.fields {
+    display: grid;
+    grid-template-columns: minmax(150px, 0.45fr) minmax(0, 1fr);
+    gap: 16px;
+}
+
+.form label {
+    display: grid;
+    gap: 7px;
+    color: #35463a;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.form input:not([type="file"]) {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 11px;
+    border: 1px solid #d9e1da;
+    border-radius: 7px;
+    background: #fff;
+    color: #20372a;
+    font: inherit;
+    font-size: 14px;
+}
+
+.form input:focus {
+    border-color: #438054;
+    outline: 2px solid rgb(67 128 84 / 13%);
+}
+
+.fileField {
+    padding: 14px;
+    border: 1px dashed #cbd9ce;
+    border-radius: 9px;
+    background: #f9fbf9;
+}
+
+.fileField input {
+    width: 100%;
+    color: #526056;
+    font-size: 13px;
+}
+
+.fileField small {
+    color: #78847c;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+.selectedFile {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 54px;
+    padding: 8px 12px;
+    border: 1px solid #e4ebe5;
+    border-radius: 8px;
+    color: #35463a;
+    font-size: 13px;
+}
+
+.selectedFile > span:nth-child(2) {
+    overflow: hidden;
+    flex: 1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.selectedFile button {
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 50%;
+    background: #f1f3f1;
+    color: #67736a;
+    cursor: pointer;
+    font-size: 20px;
+    line-height: 1;
+}
+
+.pdfIcon,
+.imageIcon {
+    display: grid;
+    width: 44px;
+    height: 40px;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 6px;
+    background: #fff0f0;
+    color: #a93636;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.imageIcon {
+    background: #edf5ef;
+    color: #296341;
+}
+
+.submitButton {
+    justify-self: start;
+    min-height: 42px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 7px;
+    background: #1d5939;
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.submitButton:hover:not(:disabled) {
+    background: #15452c;
+}
+
+.submitButton:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+.resultsSection {
+    padding: clamp(18px, 3vw, 26px);
+    border: 1px solid #e4ebe5;
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgb(21 48 32 / 5%);
+}
+
+.sectionHeading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.sectionHeading span {
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: #e9f5ec;
+    color: #27623c;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.card {
+    display: flex;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #e6ece7;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.filePreview {
+    display: grid;
+    width: 112px;
+    min-width: 112px;
+    min-height: 150px;
+    place-items: center;
+    overflow: hidden;
+    background: #f0f4f0;
+}
+
+.filePreview img {
+    width: 100%;
+    height: 100%;
+    max-height: 200px;
+    object-fit: contain;
+}
+
+.filePreview .pdfIcon {
+    width: 52px;
+    height: 62px;
+    font-size: 13px;
+}
+
+.cardBody {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 14px;
+}
+
+.cardTopline {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    color: #78847c;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.active,
+.inactive {
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: #eaf6ed;
+    color: #27623c;
+}
+
+.inactive {
+    background: #f0f2f0;
+    color: #6b756e;
+}
+
+.cardBody h3 {
+    margin: 10px 0 0;
+    color: #20372a;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.cardBody p {
+    margin: 5px 0 12px;
+    color: #78847c;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: auto;
+}
+
+.actions button {
+    padding: 6px 9px;
+    border: 1px solid #d8e2da;
+    border-radius: 6px;
+    background: #fff;
+    color: #28623d;
+    cursor: pointer;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.actions button:hover:not(:disabled) {
+    background: #f0f7f1;
+}
+
+.actions button:disabled {
+    cursor: wait;
+    opacity: 0.6;
+}
+
+.actions .deleteButton {
+    border-color: #f0d7d7;
+    color: #a43b3b;
+}
+
+.actions .deleteButton:hover:not(:disabled) {
+    background: #fff3f3;
+}
+
+.message {
+    margin: 0;
+    color: #718078;
+    font-size: 13px;
+}
+
+@media (max-width: 900px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 560px) {
+    .fields {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .card {
+        flex-direction: column;
+    }
+
+    .filePreview {
+        width: 100%;
+        min-height: 180px;
+        max-height: 240px;
+    }
+
+    .filePreview img {
+        width: 100%;
+        height: 220px;
+    }
+}

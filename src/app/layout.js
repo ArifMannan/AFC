@@ -1,6 +1,8 @@
 import { Inter } from "next/font/google";
 import "./globals.css";
-import Header from "./component/Header/Header";
+import RouteHeader from "./component/RouteHeader";
+import NoticePopup from "./component/NoticePopup";
+import AppProviders from "./component/AppProviders";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -22,8 +24,11 @@ export default function RootLayout({ children }) {
 
       </head>
       <body className={inter.className}>
-        <Header></Header>
-        {children}
+        <AppProviders>
+          <RouteHeader />
+          <NoticePopup />
+          {children}
+        </AppProviders>
       </body>
     </html>
   );

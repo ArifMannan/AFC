@@ -1,226 +1,398 @@
-"use client"
-import React, { useEffect, useState } from 'react';
-import { DownOutlined } from '@ant-design/icons';
-import { Button, Dropdown, Form, Input, Modal, Popconfirm, Space, Table, Tag } from 'antd';
-import apiClient from '../../../lib/axios';
-// import SubmitButton from '../../component/utility/SubmitButton'
-import ImageUpload from '@/app/component/imageUpload/ImageUpload';
-import SubmitButton from '@/app/component/utility/SubmitButton';
-const AdminBanner = () => {
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Cropper from "react-easy-crop";
+import Image from "next/image";
+import { Button, Form, Input, InputNumber, Modal, Popconfirm, Space, Table, Tag } from "antd";
+import getBannerCropBlob from "@/app/component/CropedImage/getBannerCropBlob";
+import styles from "./banner.module.css";
+
+const MAX_SOURCE_SIZE = 15 * 1024 * 1024;
+const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+export default function AdminBanner() {
     const [form] = Form.useForm();
-    const [bannerData, setBannerData] = useState([])
+    const [bannerData, setBannerData] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-    const [modalLoading, setModalLoading] = useState(false);
+    const [saving, setSaving] = useState(false);
+    const [busyId, setBusyId] = useState(null);
     const [open, setOpen] = useState(false);
-
-
+    const [error, setError] = useState("");
+    const [success, setSuccess] = useState("");
+    const [imageSource, setImageSource] = useState("");
+    const [croppedImage, setCroppedImage] = useState(null);
+    const [croppedPreview, setCroppedPreview] = useState("");
+    const [crop, setCrop] = useState({ x: 0, y: 0 });
+    const [zoom, setZoom] = useState(1);
+    const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
 
     useEffect(() => {
-        async function fetchUsers() {
-            try {
-                const response = await apiClient.get('/banner');
-                setBannerData(response.data);
-            } catch (error) {
-                setError(error);
-            } finally {
-                setLoading(false);
-            }
-        }
-        fetchUsers();
-    }, []);
-    // hande delete function
-    const handleDelete = (key) => {
-        const newData = bannerData?.filter((item) => item.key !== key);
-        setBannerData(newData);
-    };
+        if (!croppedPreview) return undefined;
+        return () => URL.revokeObjectURL(croppedPreview);
+    }, [croppedPreview]);
 
-    const items = [
-        {
-            key: '1',
-            label: 'Active',
-        },
-        {
-            key: '2',
-            label: 'Inactive',
-        },
-    ];
+    const loadBanners = useCallback(async () => {
+        setError("");
+        try {
+            const response = await fetch("/api/banner?admin=1", { cache: "no-store" });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || "Unable to load banners");
+            setBannerData(Array.isArray(data.banners) ? data.banners : []);
+        } catch (loadError) {
+            setError(loadError.message);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        loadBanners();
+    }, [loadBanners]);
+
+    function clearImageSelection() {
+        setImageSource("");
+        setCroppedImage(null);
+        setCroppedPreview("");
+        setCrop({ x: 0, y: 0 });
+        setZoom(1);
+        setCroppedAreaPixels(null);
+    }
+
+    function openAddModal() {
+        form.resetFields();
+        form.setFieldsValue({ seq_id: bannerData.length + 1 });
+        clearImageSelection();
+        setError("");
+        setSuccess("");
+        setOpen(true);
+    }
+
+    function handleImageSelection(event) {
+        const file = event.target.files?.[0];
+        event.target.value = "";
+        if (!file) return;
+
+        if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
+            setError("Choose a JPG, PNG, or WebP image.");
+            return;
+        }
+        if (file.size > MAX_SOURCE_SIZE) {
+            setError("The original image must be smaller than 15 MB.");
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = () => {
+            if (typeof reader.result !== "string") {
+                setError("Unable to read the selected image.");
+                return;
+            }
+            setError("");
+            setImageSource(reader.result);
+            setCroppedImage(null);
+            setCroppedPreview("");
+        };
+        reader.onerror = () => setError("Unable to read the selected image.");
+        reader.readAsDataURL(file);
+    }
+
+    async function applyCrop() {
+        if (!imageSource || !croppedAreaPixels) {
+            setError("Select an image and adjust the crop before continuing.");
+            return;
+        }
+
+        try {
+            const blob = await getBannerCropBlob(imageSource, croppedAreaPixels);
+            const file = new File([blob], "banner-1920x1080.jpg", { type: "image/jpeg" });
+            setCroppedImage(file);
+            setCroppedPreview(URL.createObjectURL(blob));
+            setImageSource("");
+            setSuccess("Image is ready at 1920 × 1080 (16:9).");
+            setError("");
+        } catch (cropError) {
+            console.error("Unable to crop banner image:", cropError);
+            setError("Unable to crop the selected image. Please try another image.");
+        }
+    }
+
+    async function handleAdd(values) {
+        if (!croppedImage) {
+            setError("Choose and crop a banner image before saving.");
+            return;
+        }
+
+        setSaving(true);
+        setError("");
+        setSuccess("");
+        try {
+            const formData = new FormData();
+            formData.append("title", values.title.trim());
+            formData.append("sub_title", (values.sub_title || "").trim());
+            formData.append("link", (values.link || "").trim());
+            formData.append("seq_id", String(values.seq_id));
+            formData.append("image", croppedImage);
+
+            const response = await fetch("/api/banner", { method: "POST", body: formData });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || "Unable to save banner");
+
+            setSuccess("Banner uploaded and activated.");
+            setOpen(false);
+            form.resetFields();
+            clearImageSelection();
+            await loadBanners();
+        } catch (saveError) {
+            setError(saveError.message);
+        } finally {
+            setSaving(false);
+        }
+    }
+
+    async function toggleActive(banner) {
+        setBusyId(banner.id);
+        setError("");
+        setSuccess("");
+        try {
+            const response = await fetch("/api/banner", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id: banner.id, is_active: !banner.is_active }),
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || "Unable to update banner");
+
+            setSuccess(banner.is_active ? "Banner deactivated." : "Banner activated.");
+            await loadBanners();
+        } catch (updateError) {
+            setError(updateError.message);
+        } finally {
+            setBusyId(null);
+        }
+    }
+
+    async function deleteBanner(banner) {
+        setBusyId(banner.id);
+        setError("");
+        setSuccess("");
+        try {
+            const response = await fetch("/api/banner", {
+                method: "DELETE",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id: banner.id }),
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || "Unable to delete banner");
+
+            setSuccess("Banner deleted.");
+            await loadBanners();
+        } catch (deleteError) {
+            setError(deleteError.message);
+        } finally {
+            setBusyId(null);
+        }
+    }
 
     const columns = [
         {
-            title: 'Seq No',
-            dataIndex: 'seq_id',
-            key: 'seq_id',
+            title: "Order",
+            dataIndex: "seq_id",
+            key: "seq_id",
+            width: 76,
         },
         {
-            title: 'Title',
-            dataIndex: 'title',
-            key: 'title',
-            render: (text) => <a>{text}</a>,
-        },
-        {
-            title: 'Subtitle',
-            dataIndex: 'sub_title',
-            key: 'sub_title',
-        },
-
-        {
-            title: 'Link',
-            dataIndex: 'link',
-            key: 'link',
-        },
-        {
-            title: 'Status',
-            key: 'status',
-            render: (_, record) => (
-                <Space size="middle">
-                    <Dropdown
-                        menu={{
-                            items,
-                        }}
-                    >
-                        <a >
-                            <Tag color={record.status === 1 ? "green" : "volcano"}>
-                                {record.status === 1 ? "Active" : "Inactive"} <DownOutlined />
-                            </Tag>
-
-                        </a>
-                    </Dropdown>
-
-                </Space>
+            title: "Preview",
+            dataIndex: "image_path",
+            key: "image_path",
+            width: 150,
+            render: (imagePath, banner) => (
+                <Image className={styles.tablePreview} src={imagePath} alt={banner.title} width={160} height={90} />
             ),
         },
         {
-            title: 'Photo',
-            dataIndex: 'path',
-            key: 'path',
+            title: "Banner",
+            dataIndex: "title",
+            key: "title",
+            render: (title, banner) => (
+                <div className={styles.bannerInfo}>
+                    <strong>{title}</strong>
+                    {banner.sub_title && <span>{banner.sub_title}</span>}
+                </div>
+            ),
         },
         {
-            title: 'Action',
-            dataIndex: 'operation',
-            render: (_, record) =>
-                bannerData?.length >= 1 ? (
-                    <Popconfirm title="Sure to delete?" onConfirm={() => handleDelete(record.key)}>
-
-                        <a > <Tag color="volcano">
-                            Delete
-                        </Tag></a>
+            title: "Status",
+            dataIndex: "is_active",
+            key: "is_active",
+            width: 112,
+            render: (isActive) => (
+                <Tag color={isActive ? "green" : "default"}>{isActive ? "Active" : "Inactive"}</Tag>
+            ),
+        },
+        {
+            title: "Actions",
+            key: "actions",
+            width: 205,
+            render: (_, banner) => (
+                <Space wrap>
+                    <Button
+                        size="small"
+                        disabled={busyId === banner.id}
+                        onClick={() => toggleActive(banner)}
+                    >
+                        {banner.is_active ? "Deactivate" : "Activate"}
+                    </Button>
+                    <Popconfirm
+                        title="Delete this banner?"
+                        description="This will also remove its uploaded image."
+                        onConfirm={() => deleteBanner(banner)}
+                        okText="Delete"
+                        cancelText="Cancel"
+                    >
+                        <Button danger size="small" disabled={busyId === banner.id}>Delete</Button>
                     </Popconfirm>
-                ) : null,
-        }
+                </Space>
+            ),
+        },
     ];
 
-    // post banner start
-
-    const showModal = () => {
-        setOpen(true);
-    };
-    const handleImageChange = (file) => {
-        console.log('hitting')
-        form.setFieldsValue({ avatar: file });
-    };
-
-    const handleOk = (values) => {
-        setModalLoading(true);
-        console.log('Form values:', values);
-        // Add your form submission logic here
-        setTimeout(() => {
-            setModalLoading(false);
-            setOpen(false);
-        }, 1000);
-    };
-
-    const handleCancel = () => {
-        setOpen(false);
-    };
-
-    // end
-
-
-    if (loading) return <p>Loading...</p>;
-    if (error) return <p>Error: {error.message}</p>;
-
     return (
-        <div className='page-wrapper'>
-            <h3 className='page-title text-center'> Banner</h3>
-            <ul className="breadcrumb"><li className="breadcrumb-item">Admin</li><li className="breadcrumb-item active">Banner</li></ul>
-            <div>
-                <Button type="primary" className='mb-3' onClick={showModal}>
-                    Add a Banner
-                </Button>
-                <Modal
-                    open={open}
-                    onOk={handleOk}
-                    onCancel={handleCancel}
-                    footer={null}
+        <main className={styles.page}>
+            <header className={styles.header}>
+                <div>
+                    <p className={styles.eyebrow}>Homepage content</p>
+                    <h1>Banner management</h1>
+                    <p>Upload, crop, and control which banners appear on the homepage.</p>
+                </div>
+                <Button type="primary" size="large" onClick={openAddModal}>Add banner</Button>
+            </header>
+
+            {!open && error && <p className={styles.error} role="alert">{error}</p>}
+            {!open && success && <p className={styles.success} role="status">{success}</p>}
+
+            <section className={styles.tableCard} aria-label="Homepage banners">
+                <div className={styles.tableHeading}>
+                    <h2>All banners</h2>
+                    <span>{bannerData.filter((banner) => banner.is_active).length} active</span>
+                </div>
+                <Table
+                    rowKey="id"
+                    columns={columns}
+                    dataSource={bannerData}
+                    loading={loading}
+                    pagination={{ pageSize: 6, hideOnSinglePage: true }}
+                    scroll={{ x: 720 }}
+                />
+            </section>
+
+            <Modal
+                title="Add homepage banner"
+                open={open}
+                onCancel={() => {
+                    if (saving) return;
+                    setOpen(false);
+                    clearImageSelection();
+                }}
+                footer={null}
+                width={760}
+                destroyOnClose
+            >
+                {error && <p className={styles.error} role="alert">{error}</p>}
+                {success && <p className={styles.success} role="status">{success}</p>}
+                <p className={styles.cropHint}>
+                    Banner images use a 16:9 ratio and are saved at exactly 1920 × 1080 pixels.
+                </p>
+                <Form
+                    form={form}
+                    layout="vertical"
+                    onFinish={handleAdd}
+                    initialValues={{ seq_id: bannerData.length + 1 }}
                 >
-                    <h6 className='text-center mb-3'>Add Banner</h6>
-                    <Form form={form} name="validateOnly" layout="vertical" autoComplete="off">
-                        <Form.Item
-                            name="seq_no"
-                            label="Seq No"
-                            rules={[
-                                {
-                                    required: true,
-                                },
-                            ]}
-                        >
-                            <Input />
-                        </Form.Item>
+                    <div className={styles.formGrid}>
                         <Form.Item
                             name="title"
                             label="Title"
-                            rules={[
-                                {
-                                    required: true,
-                                },
-                            ]}
+                            rules={[{ required: true, whitespace: true, message: "Enter a banner title." }]}
                         >
-                            <Input />
+                            <Input maxLength={180} placeholder="Banner headline" />
                         </Form.Item>
+                        <Form.Item name="sub_title" label="Subtitle (optional)">
+                            <Input maxLength={255} placeholder="Short supporting text" />
+                        </Form.Item>
+                    </div>
+                    <div className={styles.formGrid}>
                         <Form.Item
-                            name="subtitle"
-                            label="Subtitle"
-                            rules={[
-                                {
-                                    required: true,
-                                },
-                            ]}
+                            name="seq_id"
+                            label="Display order"
+                            rules={[{ required: true, message: "Choose a display order." }]}
                         >
-                            <Input />
+                            <InputNumber min={1} max={9999} precision={0} className={styles.orderInput} />
                         </Form.Item>
-                        <Form.Item
-                            name="link"
-                            label="Link"
-                            rules={[
-                                {
-                                    required: true,
-                                },
-                            ]}
-                        >
-                            <Input />
+                        <Form.Item name="link" label="Button link (optional)">
+                            <Input maxLength={500} placeholder="/our-members or https://example.com" />
                         </Form.Item>
-                        <Form.Item name="avatar" label="Upload Avatar">
-                            <ImageUpload onChange={handleImageChange} />
-                        </Form.Item>
-                        <Form.Item className='mt-3'>
-                            <Space>
-                                <SubmitButton form={form} loading={modalLoading} handleSubmit={handleOk}>
-                                    Submit
-                                </SubmitButton>
-                                <Button htmlType="reset">Reset</Button>
-                            </Space>
-                        </Form.Item>
-                    </Form>
-                </Modal>
-            </div>
-            <div>
+                    </div>
 
-                <Table bordered columns={columns} dataSource={bannerData} />
-            </div>
+                    <div className={styles.uploadField}>
+                        <label htmlFor="banner-image">Banner image</label>
+                        <input
+                            id="banner-image"
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            onChange={handleImageSelection}
+                        />
+                        <small>JPG, PNG, or WebP · Original image up to 15 MB · Crop to 16:9</small>
+                    </div>
 
-        </div>
+                    {imageSource && (
+                        <div className={styles.cropTools}>
+                            <div className={styles.cropArea}>
+                                <Cropper
+                                    image={imageSource}
+                                    crop={crop}
+                                    zoom={zoom}
+                                    aspect={16 / 9}
+                                    onCropChange={setCrop}
+                                    onZoomChange={setZoom}
+                                    onCropComplete={(_, areaPixels) => setCroppedAreaPixels(areaPixels)}
+                                />
+                            </div>
+                            <label className={styles.zoomControl}>
+                                Zoom
+                                <input
+                                    type="range"
+                                    min="1"
+                                    max="3"
+                                    step="0.05"
+                                    value={zoom}
+                                    onChange={(event) => setZoom(Number(event.target.value))}
+                                />
+                                <span>{zoom.toFixed(2)}×</span>
+                            </label>
+                            <Button onClick={applyCrop}>Apply 16:9 crop</Button>
+                        </div>
+                    )}
+
+                    {croppedPreview && (
+                        <div className={styles.previewWrap}>
+                            <img src={croppedPreview} alt="Cropped 1920 by 1080 banner preview" />
+                            <span>1920 × 1080 · Ready to upload</span>
+                        </div>
+                    )}
+
+                    <div className={styles.formActions}>
+                        <Button onClick={() => {
+                            setOpen(false);
+                            clearImageSelection();
+                        }} disabled={saving}>
+                            Cancel
+                        </Button>
+                        <Button type="primary" htmlType="submit" loading={saving}>
+                            Upload and activate
+                        </Button>
+                    </div>
+                </Form>
+            </Modal>
+        </main>
     );
-};
-
-export default AdminBanner;
+}

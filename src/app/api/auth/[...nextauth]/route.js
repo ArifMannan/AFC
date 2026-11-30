@@ -1,26 +1,10 @@
 import NextAuth from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
+import { executeQuery } from "@/lib/db";
+import { ensureAuthUsersTable } from "@/lib/authUsers";
 
-const users = [
-    {
-        id: 1,
-        name: "John Doe",
-        email: "admin@gmail.com",
-        hashedPassword: "$2b$10$/UcVdL4VgcbYbOGrzWexUeyeEOCj6wmH5qRu6dEL2ATwaFk7PzFD2", // hashed version of "pass123"
-        role: "admin"
-    },
-    {
-        id: 2,
-        name: "Jane Doe",
-        email: "jane@example.com",
-        hashedPassword: "$2b$10$/UcVdL4VgcbYbOGrzWexUeyeEOCj6wmH5qRu6dEL2ATwaFk7PzFD2",
-        role: "user"
-    }
-];
-
-const handler = NextAuth({
+const { handlers: { GET, POST } } = NextAuth({
     providers: [
         CredentialsProvider({
             name: "Credentials",
@@ -29,41 +13,54 @@ const handler = NextAuth({
                 password: { label: "Password", type: "password" },
             },
             authorize: async (credentials) => {
-                const user = users.find((user) => user.email === credentials.email);
+                const email = String(credentials?.email || "").trim().toLowerCase();
+                const password = typeof credentials?.password === "string" ? credentials.password : "";
+                if (!email || !password) return null;
 
-                if (user && await bcrypt.compare(credentials.password, user.hashedPassword)) {
-                    const token = jwt.sign(
-                        { id: user.id, email: user.email, role: user.role },
-                        process.env.NEXTAUTH_SECRET || process.env.JWT_SECRET,
-                        { expiresIn: '1h' }
-                    );
-                    return { ...user, token };
-                } else {
-                    return null;
-                }
+                await ensureAuthUsersTable();
+                const [user] = await executeQuery(
+                    `SELECT id, name, email, password_hash, role
+                     FROM site_auth_users WHERE email = ? LIMIT 1`,
+                    [email]
+                );
+                if (!user || !(await bcrypt.compare(password, user.password_hash))) return null;
+
+                return {
+                    id: String(user.id),
+                    name: user.name,
+                    email: user.email,
+                    role: user.role,
+                };
             },
         }),
     ],
     session: {
-        jwt: true,
+        strategy: "jwt",
+        maxAge: 60 * 60 * 8,
     },
     callbacks: {
-        async jwt({ token, user }) {
+        async jwt({ token, user, trigger, session }) {
             if (user) {
                 token.id = user.id;
                 token.email = user.email;
                 token.role = user.role;
             }
+            if (trigger === "update" && session?.user) {
+                if (typeof session.user.name === "string") token.name = session.user.name;
+                if (typeof session.user.email === "string") token.email = session.user.email;
+            }
             return token;
         },
         async session({ session, token }) {
-            session.user.id = token.id;
-            session.user.email = token.email;
-            session.user.role = token.role;
+            if (session.user) {
+                session.user.id = token.id;
+                session.user.email = token.email;
+                session.user.role = token.role;
+            }
             return session;
         },
     },
     secret: process.env.NEXTAUTH_SECRET,
 });
 
-export { handler as GET, handler as POST };
+export { GET, POST };

@@ -6,11 +6,15 @@ import { InboxOutlined } from '@ant-design/icons';
 import moment from 'moment';
 import Cropper from 'react-easy-crop';
 import axios from 'axios';
+import Link from 'next/link';
+import { signIn } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
 import getCroppedImg from '@/app/component/CropedImage/getCroppedImg';
 import Head from 'next/head';
-import { useAsyncOperation, networkErrorHandler, ValidationError } from '@/app/utils/errorHandler';
+import { useAsyncOperation, ValidationError } from '@/app/utils/errorHandler';
 
 const RegistrationPage = () => {
+    const router = useRouter();
     // Initialize useMessage()
     const [messageApi, contextHolder] = message.useMessage();
     const { execute, loading, error, clearError } = useAsyncOperation();
@@ -18,12 +22,9 @@ const RegistrationPage = () => {
     const showSuccess = (text) => {
         messageApi.open({ type: 'success', content: text });
     };
-    const showError = (text) => {
+    const showError = useCallback((text) => {
         messageApi.open({ type: 'error', content: text });
-    };
-    const showWarning = (text) => {
-        messageApi.open({ type: 'warning', content: text });
-    };
+    }, [messageApi]);
 
     const {
         register,
@@ -62,9 +63,10 @@ const RegistrationPage = () => {
     }, []);
 
     const handleImageUpload = (e) => {
-        const file = e.target.files[0];
-        if (!file.type.startsWith('image/')) {
-            showError('Only image files are allowed.');
+        const file = e.target.files?.[0];
+        if (!file) return;
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+            showError('Only JPG, PNG, or WebP photos are allowed.');
             return;
         }
         if (file.size / 1024 / 1024 > 2) {
@@ -88,7 +90,7 @@ const RegistrationPage = () => {
         } catch {
             showError('Error cropping image.');
         }
-    }, [imageSrc, croppedAreaPixels, setValue]);
+    }, [imageSrc, croppedAreaPixels, setValue, showError]);
 
     async function dataURLtoFile(dataurl, filename) {
         if (dataurl.startsWith('blob:')) {
@@ -119,19 +121,25 @@ const RegistrationPage = () => {
             if (!data.name?.trim()) {
                 throw new ValidationError('Name is required');
             }
+            if (!data.email?.trim()) {
+                throw new ValidationError('Email is required');
+            }
+            if (!data.password || data.password.length < 8 || new TextEncoder().encode(data.password).length > 72) {
+                throw new ValidationError('Password must be at least 8 characters and no more than 72 bytes');
+            }
 
             const birthdateISO = data.birthdate ? data.birthdate.toISOString() : null;
 
             const formData = new FormData();
             formData.append('name', data.name.trim());
-            formData.append('email', data.email || '');
+            formData.append('email', data.email.trim().toLowerCase());
             formData.append('category', data.category || '');
             formData.append('designation', data.designation || '');
             formData.append('occupation', data.occupation || '');
             formData.append('phone', data.phone || '');
             formData.append('blood_group', data.blood_group || '');
             formData.append('birthdate', birthdateISO || '');
-            formData.append('password', data.password || '');
+            formData.append('password', data.password);
             formData.append('present_address', data.present_address || '');
 
             if (previewImage) {
@@ -148,20 +156,28 @@ const RegistrationPage = () => {
             }
 
             const response = await execute(async () => {
-                return await axios.post('/api/registration', formData, {
-                    headers: { 'Content-Type': 'multipart/form-data' },
-                    timeout: 30000, // 30 second timeout
-                });
+                return await axios.post('/api/registration', formData, { timeout: 30000 });
             });
 
             if (response.status === 201) {
-                showSuccess('Registration successful! Welcome to Futanta Club.');
+                const signInResult = await signIn('credentials', {
+                    redirect: false,
+                    email: data.email.trim().toLowerCase(),
+                    password: data.password,
+                });
+                if (signInResult?.error) {
+                    showSuccess('Account created successfully. Please sign in.');
+                    router.push('/auth/signin');
+                    return;
+                }
+                showSuccess('Account created and signed in successfully.');
                 reset();
                 setPreviewImage(null);
                 setImageSrc(null);
                 setCrop({ x: 0, y: 0 });
                 setZoom(1);
                 setCroppedAreaPixels(null);
+                router.push('/');
             } else {
                 throw new Error('Registration failed. Please try again.');
             }
@@ -205,7 +221,7 @@ const RegistrationPage = () => {
                     <div className="card-header bg-success text-white">
                         <h3 className="mb-0">Futanta Club Registration</h3>
                         <small className="text-light">
-                            Join as Member / Student / Examiner / Teacher / Other
+                            Create an AFC account and optionally share your member or student details.
                         </small>
                     </div>
                     <div className="card-body">
@@ -231,7 +247,7 @@ const RegistrationPage = () => {
                                     <input
                                         id="photo-upload"
                                         type="file"
-                                        accept="image/*"
+                                        accept="image/jpeg,image/png,image/webp"
                                         className="d-none"
                                         onChange={handleImageUpload}
                                     />
@@ -239,7 +255,7 @@ const RegistrationPage = () => {
                                         <InboxOutlined style={{ fontSize: '24px' }} />
                                     </p>
                                     <p className="mb-1 text-dark">Click to upload profile photo</p>
-                                    <p className="text-muted small">JPG, PNG, SVG. Max 2MB.</p>
+                                    <p className="text-muted small">JPG, PNG, WebP. Max 2MB.</p>
                                 </div>
                             </div>
                         </div>
@@ -306,19 +322,23 @@ const RegistrationPage = () => {
                                     )}
                                 </div>
 
-                                {/* Email (optional) */}
+                                {/* Email (required for account sign-in) */}
                                 <div className="col-md-6">
-                                    <label className="form-label text-dark">Email</label>
+                                    <label className="form-label text-dark">
+                                        Email <span className="text-danger">*</span>
+                                    </label>
                                     <input
                                         type="email"
                                         className={`form-control ${errors.email ? 'is-invalid' : ''}`}
                                         {...register('email', {
+                                            required: 'Email is required',
                                             pattern: {
                                                 value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
                                                 message: 'Enter a valid email',
                                             },
                                         })}
                                         placeholder="you@example.com"
+                                        autoComplete="email"
                                     />
                                     {errors.email && (
                                         <div className="invalid-feedback">{errors.email.message}</div>
@@ -454,21 +474,28 @@ const RegistrationPage = () => {
                                     )}
                                 </div>
 
-                                {/* Password (optional) */}
+                                {/* Password (required for account sign-in) */}
                                 <div className="col-md-6">
-                                    <label className="form-label text-dark">Password</label>
+                                    <label className="form-label text-dark">
+                                        Password <span className="text-danger">*</span>
+                                    </label>
                                     <input
                                         type="password"
                                         className={`form-control ${errors.password ? 'is-invalid' : ''
                                             }`}
                                         {...register('password', {
+                                            required: 'Password is required',
                                             minLength: {
-                                                value: 6,
-                                                message:
-                                                    'Password must be at least 6 characters',
+                                                value: 8,
+                                                message: 'Password must be at least 8 characters',
+                                            },
+                                            maxLength: {
+                                                value: 72,
+                                                message: 'Password must be no more than 72 characters',
                                             },
                                         })}
                                         placeholder="********"
+                                        autoComplete="new-password"
                                     />
                                     {errors.password && (
                                         <div className="invalid-feedback">
@@ -542,6 +569,9 @@ const RegistrationPage = () => {
                                     )}
                                 </button>
                             </div>
+                            <p className="mt-3 text-center">
+                                Already have an account? <Link href="/auth/signin">Sign in</Link>
+                            </p>
                         </form>
                     </div>
                 </div>

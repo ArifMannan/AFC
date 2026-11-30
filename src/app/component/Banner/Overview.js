@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 
 const Overview = () => {
     return (
@@ -15,7 +16,7 @@ const Overview = () => {
                                     <div className="col-sm-6 col-lg-3 section__col">
                                         <div className="overview__inner-card">
                                             <div className="overview__inner-card__icon">
-                                                <img className='w-75' src="/static/images/cricket.png" alt="" />
+                                                <Image className='w-75' src="/static/images/cricket.png" alt="" width={96} height={96} />
                                             </div>
                                             <div className="overview__inner-card__content">
                                                 <h5>
@@ -30,7 +31,7 @@ const Overview = () => {
                                     <div className="col-sm-6 col-lg-3 section__col">
                                         <div className="overview__inner-card">
                                             <div className="overview__inner-card__icon">
-                                                <img className='w-75' src="/static/images/graduation-cap.png" alt="" />
+                                                <Image className='w-75' src="/static/images/graduation-cap.png" alt="" width={96} height={96} />
                                             </div>
                                             <div className="overview__inner-card__content">
                                                 <h5>
@@ -45,7 +46,7 @@ const Overview = () => {
                                     <div className="col-sm-6 col-lg-3 section__col">
                                         <div className="overview__inner-card">
                                             <div className="overview__inner-card__icon">
-                                                <img className='w-75' src="/static/images/charity.png" alt="" />
+                                                <Image className='w-75' src="/static/images/charity.png" alt="" width={96} height={96} />
                                             </div>
                                             <div className="overview__inner-card__content">
                                                 <h5>
@@ -60,7 +61,7 @@ const Overview = () => {
                                     <div className="col-sm-6 col-lg-3 section__col">
                                         <div className="overview__inner-card">
                                             <div className="overview__inner-card__icon">
-                                                <img className='w-75' src="/static/images/magazine.png" alt="" />
+                                                <Image className='w-75' src="/static/images/magazine.png" alt="" width={96} height={96} />
                                             </div>
                                             <div className="overview__inner-card__content">
                                                 <h5>
@@ -77,15 +78,11 @@ const Overview = () => {
                         </div>
                         <div className="col-xl-2 col-xxl-3 d-none d-xl-block">
                             <div className="overview__thumb text-center">
-                                <img
+                                <Image
                                     className=''
                                     alt="Image"
-                                    loading="lazy"
                                     width={182}
                                     height={175}
-                                    decoding="async"
-                                    data-nimg={1}
-
                                     src="/static/images/football.png"
                                 />
                             </div>

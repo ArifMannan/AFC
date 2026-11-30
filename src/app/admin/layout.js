@@ -1,29 +1,25 @@
 'use client';
-import { SessionProvider } from "next-auth/react";
 import React from "react";
 import ProtectedRoute from "../component/ProtectedRoute";
-import styles from './admin.module.css'
+import AdminPanelHeader from "../component/AdminPanelHeader";
+import styles from './admin.module.css';
 import AdminSidebar from "../component/adminSidebar/AdminSidebar";
+
 const Layout = ({ children }) => {
     return (
-        <div>
-            <div>
-                <SessionProvider>
-                    <ProtectedRoute requiredRole="admin">
-                        <div className="d-flex">
-                            <div>
-                                <AdminSidebar />
-                            </div>
-                            <div style={{ flexGrow: 1, marginRight: "1vh" }}>
-                                {children}
-                            </div>
-                        </div>
-
-                    </ProtectedRoute>
-                </SessionProvider>
+        <ProtectedRoute requiredRole="admin">
+            <div className={styles.adminLayout}>
+                <aside className={styles.sidebarColumn}>
+                    <AdminSidebar />
+                </aside>
+                <div className={styles.content}>
+                    <AdminPanelHeader />
+                    <main>
+                        {children}
+                    </main>
+                </div>
             </div>
-
-        </div>
+        </ProtectedRoute>
     );
 };
 

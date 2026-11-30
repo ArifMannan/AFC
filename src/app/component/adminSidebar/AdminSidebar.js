@@ -10,6 +10,7 @@ import { Switch } from '../sidebarComponent/Switch';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useRouter } from 'next/navigation';
+import { useSession } from 'next-auth/react';
 
 const themes = {
   light: {
@@ -65,6 +66,7 @@ const AdminSidebar = () => {
   const [theme, setTheme] = useState("dark")
   const pathname = usePathname()
   const router = useRouter();
+  const { data: session } = useSession();
   const menuItemStyles = {
     root: {
       fontSize: "13px",
@@ -164,6 +166,13 @@ const AdminSidebar = () => {
               </Typography>
             </div>
             <Menu className='sidebar-menu' menuItemStyles={menuItemStyles}>
+              <MenuItem
+                onClick={() => router.push('/admin')}
+                className={pathname === '/admin' ? 'menu-active fs-6' : "fs-6"}
+                icon={<i className="las la-tachometer-alt fs-5"></i>}
+              >
+                Dashboard
+              </MenuItem>
               {/* <SubMenu
                 label="Charts"
                 icon={<FaGithub />}
@@ -184,6 +193,96 @@ const AdminSidebar = () => {
               >
                 Banner
               </MenuItem>
+              <MenuItem
+                onClick={() => router.push('/admin/notices')}
+                className={pathname.includes('admin/notices') ? 'menu-active fs-6' : "fs-6"}
+                icon={<i className="las la-bullhorn fs-5"></i>}
+              >
+                Site Notices
+              </MenuItem>
+              <MenuItem
+                onClick={() => router.push('/admin/admit-cards')}
+                className={pathname.includes('admin/admit-cards') ? 'menu-active fs-6' : "fs-6"}
+                icon={<i className="las la-id-card fs-5"></i>}
+              >
+                Admit Cards
+              </MenuItem>
+              <MenuItem
+                onClick={() => router.push('/admin/scholarship-results')}
+                className={pathname.includes('admin/scholarship-results') ? 'menu-active fs-6' : "fs-6"}
+                icon={<i className="las la-award fs-5"></i>}
+              >
+                Scholarship Results
+              </MenuItem>
+              <MenuItem
+                onClick={() => router.push('/admin/gallery')}
+                className={pathname.includes('admin/gallery') ? 'menu-active fs-6' : "fs-6"}
+                icon={<i className="las la-images fs-5"></i>}
+              >
+                Photo Gallery
+              </MenuItem>
+              <MenuItem
+                onClick={() => router.push('/admin/members')}
+                className={pathname.includes('admin/members') ? 'menu-active fs-6' : "fs-6"}
+                icon={<i className="las la-users fs-5"></i>}
+              >
+                Members
+              </MenuItem>
+              <MenuItem
+                onClick={() => router.push('/admin/about-us')}
+                className={pathname.includes('admin/about-us') ? 'menu-active fs-6' : "fs-6"}
+                icon={<i className="las la-info-circle fs-5"></i>}
+              >
+                About Us
+              </MenuItem>
+              <MenuItem
+                onClick={() => router.push('/admin/join-club')}
+                className={pathname.includes('admin/join-club') ? 'menu-active fs-6' : "fs-6"}
+                icon={<i className="las la-user-plus fs-5"></i>}
+              >
+                Join Club
+              </MenuItem>
+              <MenuItem
+                onClick={() => router.push('/admin/sponsors')}
+                className={pathname.includes('admin/sponsors') ? 'menu-active fs-6' : "fs-6"}
+                icon={<i className="las la-handshake fs-5"></i>}
+              >
+                Sponsors
+              </MenuItem>
+              <MenuItem
+                onClick={() => router.push('/admin/blogs')}
+                className={pathname.includes('admin/blogs') ? 'menu-active fs-6' : "fs-6"}
+                icon={<i className="las la-newspaper fs-5"></i>}
+              >
+                Blogs &amp; Magazines
+              </MenuItem>
+              {session?.user?.role === "superadmin" && (
+                <MenuItem
+                  onClick={() => router.push('/admin/analytics')}
+                  className={pathname.includes('admin/analytics') ? 'menu-active fs-6' : "fs-6"}
+                  icon={<i className="las la-chart-line fs-5"></i>}
+                >
+                  Visitor Analytics
+                </MenuItem>
+              )}
+              {session?.user?.role === "superadmin" && (
+                <MenuItem
+                  onClick={() => router.push('/admin/audit-log')}
+                  className={pathname.includes('admin/audit-log') ? 'menu-active fs-6' : "fs-6"}
+                  icon={<i className="las la-clipboard-list fs-5"></i>}
+                >
+                  Audit Log
+                </MenuItem>
+              )}
+              {session?.user?.role === "superadmin" && (
+                <MenuItem
+                  onClick={() => router.push('/admin/users')}
+                  className={pathname.includes('admin/users') ? 'menu-active fs-6' : "fs-6"}
+                  icon={<i className="las la-user-shield fs-5"></i>}
+                >
+                  User Accounts
+                </MenuItem>
+              )}
 
 
               <SubMenu label="Theme" icon={<FaGithub />}>

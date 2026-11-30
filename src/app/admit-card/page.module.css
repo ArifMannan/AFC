@@ -1,0 +1,866 @@
+.page {
+    min-height: 100vh;
+    padding-top: 132px;
+    padding-bottom: 88px;
+    color: #17241d;
+    background:
+        radial-gradient(ellipse at 90% 5%, rgba(166, 217, 179, 0.18), transparent 34%),
+        #f6f8f5;
+}
+
+.hero {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 280px;
+    padding: 48px max(calc((100vw - 1120px) / 2), 7vw);
+    overflow: hidden;
+    color: #fff;
+    background: linear-gradient(118deg, #0d482b 0%, #12613a 58%, #1b774b 100%);
+}
+
+.hero::after {
+    position: absolute;
+    right: -80px;
+    bottom: -290px;
+    width: 580px;
+    height: 580px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 50%;
+    content: "";
+}
+
+.heroContent {
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+}
+
+.eyebrow {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: #79b995;
+    font-size: 0.73rem;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+}
+
+.hero .eyebrow {
+    color: #b6e2c5;
+}
+
+.hero h1 {
+    margin: 0 0 10px;
+    color: #fff;
+    font-size: clamp(2rem, 5vw, 3.25rem) !important;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.15 !important;
+}
+
+.hero p {
+    max-width: 580px;
+    margin: 0;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 1.02rem;
+    line-height: 1.8;
+}
+
+.heroMark {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    width: 150px;
+    height: 150px;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 50%;
+    color: rgba(255, 255, 255, 0.82);
+    font-family: Georgia, serif;
+    font-size: 6rem;
+}
+
+.content {
+    width: min(100% - 40px, 980px);
+    margin: -30px auto 0;
+    position: relative;
+    z-index: 2;
+}
+
+.lookup {
+    padding: clamp(24px, 5vw, 44px);
+    border: 1px solid #e7ece8;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 18px 50px rgba(24, 52, 35, 0.08);
+}
+
+.sectionHeading {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 30px;
+}
+
+.step {
+    display: grid;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border-radius: 12px;
+    color: #0e6939;
+    background: #e9f5ed;
+    font-size: 0.82rem;
+    font-weight: 800;
+}
+
+.sectionHeading h2,
+.resultHeading h2 {
+    margin: 0 0 5px;
+    color: #193423;
+    font-size: 1.3rem;
+    font-weight: 750;
+    line-height: 1.3;
+}
+
+.sectionHeading p {
+    margin: 0;
+    color: #78827b;
+    font-size: 0.9rem;
+}
+
+.fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.fields label {
+    display: grid;
+    gap: 9px;
+    color: #334139;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.fields label:last-child {
+    grid-column: 1 / -1;
+}
+
+.fields b {
+    color: #c94d3b;
+}
+
+.fields input {
+    width: 100%;
+    min-height: 50px;
+    padding: 0 14px;
+    border: 1px solid #dfe6e1;
+    border-radius: 8px;
+    outline: none;
+    color: #203328;
+    background: #fcfdfc;
+    font: inherit;
+    font-size: 0.95rem;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.fields input:focus {
+    border-color: #27814f;
+    box-shadow: 0 0 0 3px rgba(39, 129, 79, 0.12);
+}
+
+.fields input::placeholder {
+    color: #a4ada7;
+    font-weight: 400;
+}
+
+.challengeRow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.challengeRow strong {
+    flex: 0 0 auto;
+    color: #203328;
+    font-size: 1rem;
+    letter-spacing: 0.04em;
+}
+
+.challengeRow input {
+    max-width: 150px;
+}
+
+.refreshChallenge {
+    flex: 0 0 50px;
+    min-height: 50px;
+    border: 1px solid #dfe6e1;
+    border-radius: 8px;
+    color: #12663b;
+    background: #f5faf6;
+    font-size: 1.4rem;
+    cursor: pointer;
+}
+
+.refreshChallenge:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+
+.formFooter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-top: 26px;
+    padding-top: 22px;
+    border-top: 1px solid #edf0ed;
+}
+
+.formFooter p {
+    max-width: 420px;
+    margin: 0;
+    color: #78827b;
+    font-size: 0.82rem;
+    line-height: 1.6;
+}
+
+.formFooter button,
+.downloadButton,
+.printButton {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 0 21px;
+    border: 0;
+    border-radius: 8px;
+    color: #fff;
+    background: #12663b;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 750;
+    cursor: pointer;
+    transition: background 150ms ease, transform 150ms ease;
+}
+
+.formFooter button:hover,
+.downloadButton:hover,
+.printButton:hover {
+    background: #0b4d2b;
+    transform: translateY(-1px);
+}
+
+.formFooter button:disabled {
+    opacity: 0.65;
+    cursor: wait;
+    transform: none;
+}
+
+.downloadButton:disabled {
+    opacity: 0.65;
+    cursor: wait;
+    transform: none;
+}
+
+.formFooter button span {
+    font-size: 1.25rem;
+}
+
+.error {
+    margin: 18px 0 0;
+    padding: 12px 14px;
+    border: 1px solid #f3d2cb;
+    border-radius: 8px;
+    color: #a53325;
+    background: #fff6f4;
+    font-size: 0.9rem;
+}
+
+.result {
+    margin-top: 42px;
+}
+
+.resultHeading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 18px;
+}
+
+.resultHeading .eyebrow {
+    margin-bottom: 5px;
+    color: #318254;
+}
+
+.resultHeading h2 {
+    font-size: 1.15rem;
+}
+
+.printButton {
+    min-height: 42px;
+    padding: 0 16px;
+    border: 1px solid #c7d7cc;
+    color: #175c35;
+    background: #fff;
+    font-size: 0.82rem;
+}
+
+.printButton:hover {
+    color: #fff;
+}
+
+.cardActions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.downloadButton {
+    min-height: 42px;
+    padding: 0 16px;
+    font-size: 0.82rem;
+}
+
+.downloadButton span {
+    font-size: 1.1rem;
+}
+
+.admitCard {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    width: 100%;
+    min-height: 620px;
+    aspect-ratio: 297 / 210;
+    padding: 20px;
+    border: 3px solid #174b31;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 14px 36px rgba(27, 57, 37, 0.08);
+}
+
+.admitCard::before {
+    position: absolute;
+    z-index: 0;
+    inset: 7px;
+    border: 2px solid #d9ad3f;
+    content: "";
+    pointer-events: none;
+}
+
+.watermark {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    opacity: 0.075;
+    pointer-events: none;
+}
+
+.watermark img {
+    width: 280px;
+    height: auto;
+    object-fit: contain;
+}
+
+.cardHeader {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr) 130px;
+    align-items: center;
+    gap: 16px;
+    padding: 4px 16px 16px;
+    border-bottom: 2px solid #17693c;
+}
+
+.logo {
+    object-fit: contain;
+}
+
+.cardOrg {
+    margin: 0 0 5px;
+    color: #236d41;
+    font-size: 0.72rem;
+    font-weight: 850;
+    letter-spacing: 0.15em;
+}
+
+.cardTitle {
+    text-align: center;
+}
+
+.cardTitle h2 {
+    margin: 0 0 5px;
+    color: #163521;
+    font-size: clamp(1.1rem, 2vw, 1.65rem);
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.examCenter {
+    margin: 0 0 8px;
+    color: #52685a;
+    font-size: 0.76rem;
+    font-weight: 600;
+}
+
+.admitLabel {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 999px;
+    color: #236d41;
+    background: #eaf4ed;
+    font-size: 0.62rem;
+    font-weight: 850;
+    letter-spacing: 0.12em;
+}
+
+.rollBadge {
+    display: grid;
+    min-width: 120px;
+    gap: 6px;
+    padding: 12px 10px;
+    border: 2px solid #174b31;
+    border-radius: 8px;
+    background: #fff;
+    text-align: center;
+}
+
+.rollBadge small {
+    color: #63766a;
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+}
+
+.rollBadge strong {
+    color: #123d24;
+    font-size: 1.35rem;
+}
+
+.cardBody {
+    position: relative;
+    z-index: 1;
+    padding: 12px 18px 0;
+}
+
+.candidateArea {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 150px;
+    align-items: center;
+    gap: 22px;
+}
+
+.studentDetails {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 22px;
+}
+
+.detail {
+    display: grid;
+    min-height: 52px;
+    align-content: center;
+    gap: 4px;
+    border-bottom: 1px solid #dce7df;
+}
+
+.detail span {
+    color: #697b6f;
+    font-size: 0.67rem;
+    font-weight: 700;
+    letter-spacing: 0.025em;
+}
+
+.detail strong {
+    color: #20392a;
+    font-size: 0.86rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.full {
+    grid-column: 1 / -1;
+}
+
+.cardSidePanel {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 10px;
+}
+
+.photoBox {
+    display: grid;
+    width: 104px;
+    height: 126px;
+    align-content: center;
+    justify-items: center;
+    gap: 7px;
+    padding: 8px;
+    border: 1px dashed #63816d;
+    border-radius: 6px;
+    color: #5f7465;
+    background: rgba(255, 255, 255, 0.9);
+    text-align: center;
+}
+
+.photoBox span {
+    font-size: 0.57rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+}
+
+.photoBox small {
+    font-size: 0.61rem;
+    line-height: 1.4;
+}
+
+.qrPanel {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 12px 8px;
+    border: 1px solid #dce7df;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.86);
+    text-align: center;
+}
+
+.qrPanel svg {
+    width: 100px;
+    height: 100px;
+}
+
+.qrPanel span {
+    color: #697b6f;
+    font-size: 0.57rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+}
+
+.qrPanel strong {
+    color: #123d24;
+    font-size: 0.8rem;
+}
+
+.signatures {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    gap: 48px;
+    margin: 25px 48px 18px;
+}
+
+.signatures div {
+    width: 220px;
+    padding-top: 8px;
+    border-top: 1px solid #52695a;
+    text-align: center;
+}
+
+.signatures span {
+    color: #52685a;
+    font-size: 0.68rem;
+    font-style: italic;
+}
+
+.cardFooter {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px 2px;
+    border-top: 1px solid #dce7df;
+    color: #607367;
+    font-size: 0.62rem;
+}
+
+@media (max-width: 650px) {
+    .hero {
+        min-height: 250px;
+        padding: 42px 24px;
+    }
+
+    .heroMark {
+        position: absolute;
+        right: -30px;
+        bottom: -45px;
+        width: 140px;
+        height: 140px;
+        font-size: 5rem;
+        opacity: 0.45;
+    }
+
+    .heroContent {
+        max-width: 100%;
+    }
+
+    .content {
+        width: min(100% - 24px, 980px);
+    }
+
+    .fields {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .fields label:last-child {
+        grid-column: auto;
+    }
+
+    .challengeRow {
+        flex-wrap: wrap;
+    }
+
+    .challengeRow input {
+        flex: 1;
+        max-width: none;
+    }
+
+    .formFooter,
+    .resultHeading {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .formFooter button {
+        width: 100%;
+    }
+
+    .cardActions {
+        justify-content: stretch;
+    }
+
+    .cardActions button {
+        flex: 1;
+    }
+
+    .admitCard {
+        aspect-ratio: auto;
+        padding: 16px;
+    }
+
+    .cardHeader {
+        grid-template-columns: 58px minmax(0, 1fr);
+        gap: 10px;
+        padding: 4px 6px 12px;
+    }
+
+    .logo {
+        width: 58px;
+        height: 74px;
+    }
+
+    .cardTitle h2 {
+        font-size: 1rem;
+    }
+
+    .examCenter {
+        font-size: 0.65rem;
+    }
+
+    .rollBadge {
+        grid-column: 1 / -1;
+        grid-template-columns: auto 1fr;
+        align-items: center;
+        padding: 7px 10px;
+        text-align: left;
+    }
+
+    .rollBadge strong {
+        font-size: 1rem;
+    }
+
+    .cardBody {
+        padding: 10px 6px 0;
+    }
+
+    .candidateArea {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .cardSidePanel {
+        grid-template-columns: 1fr 1fr;
+        justify-items: center;
+    }
+
+    .photoBox {
+        width: 88px;
+        height: 108px;
+    }
+
+    .studentDetails {
+        grid-template-columns: 1fr;
+    }
+
+    .full {
+        grid-column: auto;
+    }
+
+    .qrPanel {
+        grid-template-columns: auto 1fr;
+        justify-items: start;
+        align-items: center;
+        padding: 8px;
+    }
+
+    .qrPanel svg {
+        grid-row: span 2;
+        width: 72px;
+        height: 72px;
+    }
+
+    .signatures {
+        gap: 16px;
+        margin: 24px 8px 14px;
+    }
+
+    .signatures div {
+        width: 50%;
+    }
+
+    .cardFooter {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 9px 8px 0;
+    }
+}
+
+@media print {
+    @page {
+        size: A4 landscape;
+        margin: 8mm;
+    }
+
+    .page {
+        position: static;
+        min-height: 0;
+        padding: 0;
+        background: #fff;
+    }
+
+    .hero,
+    .lookup,
+    .resultHeading {
+        display: none !important;
+    }
+
+    .content,
+    .result {
+        width: 100%;
+        margin: 0;
+    }
+
+    .admitCard {
+        width: 100%;
+        min-height: 178mm;
+        aspect-ratio: auto;
+        border-radius: 0;
+        box-shadow: none;
+        break-inside: avoid;
+    }
+
+    .cardHeader {
+        grid-template-columns: 84px minmax(0, 1fr) 130px;
+        gap: 16px;
+        padding: 4px 16px 16px;
+    }
+
+    .logo {
+        width: 84px;
+        height: 108px;
+    }
+
+    .cardTitle h2 {
+        font-size: clamp(1.1rem, 2vw, 1.65rem);
+    }
+
+    .examCenter {
+        font-size: 0.76rem;
+    }
+
+    .rollBadge {
+        grid-column: auto;
+        grid-template-columns: 1fr;
+        padding: 12px 10px;
+        text-align: center;
+    }
+
+    .rollBadge strong {
+        font-size: 1.35rem;
+    }
+
+    .candidateArea {
+        grid-template-columns: minmax(0, 1fr) 150px;
+        gap: 22px;
+    }
+
+    .cardSidePanel {
+        grid-template-columns: 1fr;
+    }
+
+    .photoBox {
+        width: 104px;
+        height: 126px;
+    }
+
+    .studentDetails {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .full {
+        grid-column: 1 / -1;
+    }
+
+    .qrPanel {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        padding: 12px 8px;
+    }
+
+    .qrPanel svg {
+        grid-row: auto;
+        width: 100px;
+        height: 100px;
+    }
+
+    .cardBody {
+        padding: 12px 18px 0;
+    }
+
+    .signatures {
+        gap: 48px;
+        margin: 25px 48px 18px;
+    }
+
+    .signatures div {
+        width: 220px;
+    }
+
+    .cardFooter {
+        align-items: center;
+        flex-direction: row;
+        padding: 10px 14px 2px;
+    }
+
+    .cardHeader,
+    .cardFooter,
+    .admitCard::before {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+}

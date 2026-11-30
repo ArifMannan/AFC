@@ -1,5 +1,6 @@
 import styled from "@emotion/styled"
 import React from "react"
+import Image from "next/image"
 import { Typography } from "./Typography"
 import { FaGithub } from "react-icons/fa"
 import Link from "next/link"
@@ -54,13 +55,10 @@ export const SidebarFooter = ({ children, collapsed, ...rest }) => {
     >
       {collapsed ? (
         <StyledCollapsedSidebarFooter >
-          <img
+          <Image
             alt="Logo"
-            loading="lazy"
             width={40}
             height={56}
-            decoding="async"
-            data-nimg={1}
             style={{ backgroundColor: "white" }}
             className='project-logo'
 
@@ -70,13 +68,10 @@ export const SidebarFooter = ({ children, collapsed, ...rest }) => {
       ) : (
         <StyledSidebarFooter {...rest}>
           <div style={{ marginBottom: "12px" }}>
-            <img
+            <Image
               alt="Logo"
-              loading="lazy"
               width={40}
               height={56}
-              decoding="async"
-              data-nimg={1}
               style={{ backgroundColor: "white" }}
               className='project-logo'
 

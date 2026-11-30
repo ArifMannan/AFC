@@ -1,0 +1,278 @@
+.page {
+    min-height: 100vh;
+    padding: 34px clamp(16px, 4vw, 46px) 56px;
+    background: #f5f7f6;
+}
+
+.header {
+    margin-bottom: 24px;
+}
+
+.eyebrow {
+    margin: 0 0 7px;
+    color: #398052;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+}
+
+.header h1 {
+    margin: 0;
+    color: #173d2b;
+    font-size: clamp(26px, 3vw, 36px);
+}
+
+.header > p:last-child {
+    max-width: 720px;
+    margin: 8px 0 0;
+    color: #718078;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.error,
+.success {
+    margin: 0 0 16px;
+    padding: 12px 15px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.error {
+    border: 1px solid #f1c8c8;
+    background: #fff2f2;
+    color: #9a2929;
+}
+
+.success {
+    border: 1px solid #c9e6d0;
+    background: #effaf2;
+    color: #24643a;
+}
+
+.panel {
+    display: grid;
+    gap: 16px;
+    margin-bottom: 22px;
+    padding: clamp(18px, 3vw, 26px);
+    border: 1px solid #e4ebe5;
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgb(21 48 32 / 5%);
+}
+
+.panelHeading,
+.applicationHeader {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.panelHeading h2 {
+    margin: 0;
+    color: #20372a;
+    font-size: 19px;
+}
+
+.panelHeading p {
+    max-width: 720px;
+    margin: 6px 0 0;
+    color: #78847c;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.fields label,
+.field {
+    display: grid;
+    gap: 7px;
+    color: #35463a;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.fields input,
+.field input,
+.field textarea {
+    width: 100%;
+    min-height: 40px;
+    padding: 9px 10px;
+    border: 1px solid #d9e1da;
+    border-radius: 7px;
+    background: #fff;
+    color: #20372a;
+    font: inherit;
+    font-size: 13px;
+}
+
+.field textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.fields input:focus,
+.field input:focus,
+.field textarea:focus {
+    border-color: #438054;
+    outline: 2px solid rgb(67 128 84 / 13%);
+}
+
+.toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #35463a;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.toggle input {
+    accent-color: #28623d;
+}
+
+.primaryButton {
+    justify-self: start;
+    min-height: 40px;
+    padding: 0 15px;
+    border: 0;
+    border-radius: 7px;
+    background: #1d5939;
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.primaryButton:hover:not(:disabled) {
+    background: #15452c;
+}
+
+.primaryButton:disabled,
+.deleteButton:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+.count {
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: #e9f5ec;
+    color: #27623c;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.applicationList {
+    display: grid;
+    gap: 12px;
+}
+
+.application {
+    display: grid;
+    gap: 12px;
+    padding: 15px;
+    border: 1px solid #e3ebe4;
+    border-radius: 9px;
+    background: #fbfdfb;
+}
+
+.applicationHeader h3 {
+    margin: 0;
+    color: #20372a;
+    font-size: 15px;
+}
+
+.applicationHeader p {
+    margin: 4px 0 0;
+    color: #78847c;
+    font-size: 10px;
+}
+
+.applicationHeader select {
+    min-height: 34px;
+    padding: 5px 8px;
+    border: 1px solid #d8e2da;
+    border-radius: 6px;
+    background: #fff;
+    color: #28623d;
+    font: inherit;
+    font-size: 11px;
+}
+
+.contactDetails {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    color: #66756b;
+    font-size: 12px;
+}
+
+.contactDetails a {
+    color: #28623d;
+    text-decoration: none;
+}
+
+.contactDetails a:hover {
+    text-decoration: underline;
+}
+
+.applicationMessage {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: #f1f5f1;
+    color: #49584d;
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+}
+
+.deleteButton {
+    justify-self: start;
+    padding: 6px 9px;
+    border: 1px solid #f0d7d7;
+    border-radius: 6px;
+    background: #fff;
+    color: #a43b3b;
+    cursor: pointer;
+    font: inherit;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.deleteButton:hover:not(:disabled) {
+    background: #fff3f3;
+}
+
+.state {
+    margin: 0;
+    padding: 16px;
+    color: #718078;
+    font-size: 12px;
+}
+
+@media (max-width: 700px) {
+    .fields {
+        grid-template-columns: 1fr;
+    }
+
+    .panelHeading {
+        flex-direction: column;
+    }
+
+    .toggle {
+        white-space: normal;
+    }
+}

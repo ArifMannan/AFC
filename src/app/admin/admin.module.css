@@ -43,3 +43,29 @@
     /* Adjust padding to account for header and general spacing */
     box-sizing: border-box;
 }
+
+.adminLayout {
+    display: flex;
+    min-height: 100vh;
+    align-items: flex-start;
+    background: #f8faf8;
+}
+
+.sidebarColumn {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    height: 100vh;
+    flex: 0 0 auto;
+}
+
+.content {
+    min-width: 0;
+    flex: 1;
+}
+
+@media (max-width: 767px) {
+    .sidebarColumn {
+        height: 0;
+    }
+}

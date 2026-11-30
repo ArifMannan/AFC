@@ -1,5 +1,6 @@
 import styled from "@emotion/styled"
 import React from "react"
+import Image from "next/image"
 import { Typography } from "./Typography"
 import Link from "next/link"
 
@@ -47,13 +48,10 @@ export const SidebarHeader = ({ children, rtl, ...rest }) => {
   return (
     <StyledSidebarHeader {...rest}>
       <div style={{ display: "flex", alignItems: "center" }}>
-        <img
+        <Image
           alt="Logo"
-          loading="lazy"
           width={40}
           height={56}
-          decoding="async"
-          data-nimg={1}
           style={{ backgroundColor: "white" }}
           className='project-logo'
 

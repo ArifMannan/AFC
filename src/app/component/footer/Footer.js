@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 
 const Footer = () => {
     return (
@@ -25,16 +26,11 @@ const Footer = () => {
                                 <div className="d-flex align-items-center">
                                     <div className="nav__logo">
                                         <Link href="/">
-                                            <img
+                                            <Image
                                                 alt="Logo"
-                                                loading="lazy"
                                                 width={50}
                                                 height={70}
-                                                decoding="async"
-                                                data-nimg={1}
-                                                style={{ color: "transparent" }}
                                                 className='project-logo'
-
                                                 src="/static/images/logo.jpeg"
                                             />
                                         </Link>

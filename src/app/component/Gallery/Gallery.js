@@ -1,184 +1,207 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import Image from 'next/image';
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import styles from "./Gallery.module.css";
 
-const images = [
-    '/static/images/gallery/img-0.jpeg',
-    '/static/images/gallery/img-1.jpg',
-    '/static/images/gallery/img-2.jpg',
-    '/static/images/gallery/img-3.jpg',
-    '/static/images/gallery/img-4.jpg',
-    '/static/images/gallery/img-5.jpg',
-    '/static/images/gallery/img-6.jpg',
-    '/static/images/gallery/img-7.jpg',
-    '/static/images/gallery/img-8.jpg',
-    '/static/images/gallery/img-9.jpg',
-    '/static/images/gallery/img-10.jpg',
-    '/static/images/gallery/img-11.jpg',
-    '/static/images/gallery/img-12.jpg',
-    '/static/images/gallery/img-13.jpg',
-    '/static/images/gallery/img-14.jpg',
-    '/static/images/gallery/img-15.jpg',
-    '/static/images/gallery/img-17.jpg',
-    '/static/images/gallery/img-18.jpg',
-    '/static/images/gallery/img-19.jpg',
-    '/static/images/gallery/img-20.jpg',
-    '/static/images/gallery/img-21.jpg',
-];
+function formatEventDate(value) {
+    if (!value) return null;
+    const date = new Date(value);
+    return Number.isNaN(date.getTime())
+        ? null
+        : new Intl.DateTimeFormat("en-BD", { day: "numeric", month: "long", year: "numeric" }).format(date);
+}
 
-const PhotoGallery = () => {
-    const [modalOpen, setModalOpen] = useState(false);
+export default function PhotoGallery() {
+    const [events, setEvents] = useState([]);
+    const [selectedEventId, setSelectedEventId] = useState(null);
     const [currentIndex, setCurrentIndex] = useState(0);
+    const [modalOpen, setModalOpen] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+    const [reloadKey, setReloadKey] = useState(0);
+    const selectedEvent = events.find((event) => event.id === selectedEventId);
+    const photos = selectedEvent?.photos || [];
 
-    // prevent background scroll
     useEffect(() => {
-        document.body.style.overflow = modalOpen ? 'hidden' : 'auto';
+        let isCurrent = true;
+
+        async function loadGallery() {
+            setLoading(true);
+            setError("");
+            try {
+                const response = await fetch("/api/gallery", { cache: "no-store" });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || "Unable to load photo albums");
+                if (isCurrent) setEvents(Array.isArray(data.events) ? data.events : []);
+            } catch (loadError) {
+                if (isCurrent) setError(loadError.message);
+            } finally {
+                if (isCurrent) setLoading(false);
+            }
+        }
+
+        loadGallery();
+        return () => {
+            isCurrent = false;
+        };
+    }, [reloadKey]);
+
+    useEffect(() => {
+        if (!modalOpen) return undefined;
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        return () => {
+            document.body.style.overflow = previousOverflow;
+        };
     }, [modalOpen]);
 
-    const openModal = (idx) => {
-        setCurrentIndex(idx);
-        setModalOpen(true);
-    };
-    const closeModal = () => setModalOpen(false);
-    const prevImage = () => setCurrentIndex((i) => (i - 1 + images.length) % images.length);
-    const nextImage = () => setCurrentIndex((i) => (i + 1) % images.length);
+    function openAlbum(event) {
+        setSelectedEventId(event.id);
+        setCurrentIndex(0);
+        setModalOpen(false);
+    }
+
+    function closeAlbum() {
+        setSelectedEventId(null);
+        setModalOpen(false);
+    }
+
+    function moveImage(direction) {
+        setCurrentIndex((index) => (index + direction + photos.length) % photos.length);
+    }
 
     return (
-        <div className="container py-5">
-            <h3 className="text-center mb-5 text-success animate-fade-in fw-bold">Our Photo Gallery</h3>
-            <div className="grid-gallery">
-                {images.map((src, idx) => (
-                    <button
-                        key={idx}
-                        type="button"
-                        className="thumb animate-zoom-in"
-                        onClick={() => openModal(idx)}
-                    >
-                        <Image src={src} alt={`Photo ${idx + 1}`} fill style={{ objectFit: 'cover' }} />
-                    </button>
-                ))}
+        <section className={styles.section} aria-labelledby="gallery-title">
+            <div className={`container ${styles.container}`}>
+                <header className={styles.heading}>
+                    <p className={styles.eyebrow}>Memories & moments</p>
+                    <h2 id="gallery-title">Our Photo Gallery</h2>
+                    <p>Browse club memories by event, celebration, or year.</p>
+                </header>
+
+                {loading ? (
+                    <p className={styles.state}>Loading photo albums...</p>
+                ) : error ? (
+                    <div className={styles.state} role="alert">
+                        <p>{error}</p>
+                        <button type="button" onClick={() => setReloadKey((key) => key + 1)}>Try again</button>
+                    </div>
+                ) : selectedEvent ? (
+                    <>
+                        <div className={styles.albumHeading}>
+                            <button className={styles.backButton} type="button" onClick={closeAlbum}>
+                                <span aria-hidden="true">←</span> All albums
+                            </button>
+                            <div>
+                                <h3>{selectedEvent.title}</h3>
+                                <p>
+                                    {formatEventDate(selectedEvent.event_date) || "Club event"}
+                                    <span aria-hidden="true"> · </span>
+                                    {photos.length} {photos.length === 1 ? "photo" : "photos"}
+                                </p>
+                            </div>
+                        </div>
+                        {photos.length === 0 ? (
+                            <p className={styles.state}>No photos have been added to this album yet.</p>
+                        ) : (
+                            <div className={styles.photoGrid}>
+                                {photos.map((photo, index) => (
+                                    <button
+                                        className={styles.photo}
+                                        key={photo.id}
+                                        type="button"
+                                        onClick={() => {
+                                            setCurrentIndex(index);
+                                            setModalOpen(true);
+                                        }}
+                                        aria-label={`View photo ${index + 1} from ${selectedEvent.title}`}
+                                    >
+                                        <Image
+                                            src={photo.image_path}
+                                            alt={`${selectedEvent.title}, photo ${index + 1}`}
+                                            fill
+                                            sizes="(max-width: 600px) 90vw, (max-width: 1000px) 45vw, 350px"
+                                        />
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </>
+                ) : events.length === 0 ? (
+                    <p className={styles.state}>There are no published event albums yet.</p>
+                ) : (
+                    <div className={styles.albumGrid}>
+                        {events.map((event) => (
+                            <button
+                                className={styles.albumCard}
+                                key={event.id}
+                                type="button"
+                                onClick={() => openAlbum(event)}
+                            >
+                                <span className={styles.albumCover}>
+                                    {event.photos[0] ? (
+                                        <Image
+                                            src={event.photos[0].image_path}
+                                            alt=""
+                                            fill
+                                            sizes="(max-width: 600px) 90vw, (max-width: 1000px) 45vw, 350px"
+                                        />
+                                    ) : (
+                                        <span className={styles.coverPlaceholder} aria-hidden="true">AFC</span>
+                                    )}
+                                    <span className={styles.photoCount}>
+                                        {event.photos.length} {event.photos.length === 1 ? "photo" : "photos"}
+                                    </span>
+                                </span>
+                                <span className={styles.albumInfo}>
+                                    <strong>{event.title}</strong>
+                                    <span>{formatEventDate(event.event_date) || "Club event"}</span>
+                                    <span className={styles.viewAlbum}>View album <span aria-hidden="true">↗</span></span>
+                                </span>
+                            </button>
+                        ))}
+                    </div>
+                )}
             </div>
 
-            {modalOpen && (
-                <div className="modal-overlay animate-fade-in" onClick={closeModal}>
-                    <div className="modal-content animate-slide-up" onClick={(e) => e.stopPropagation()}>
-                        <button className="nav prev" onClick={prevImage}>&larr;</button>
-                        <div className="modal-image-wrapper">
+            {modalOpen && photos[currentIndex] && (
+                <div
+                    className={styles.modalBackdrop}
+                    onClick={() => setModalOpen(false)}
+                    role="presentation"
+                >
+                    <section
+                        className={styles.modal}
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label={`${selectedEvent.title} photo viewer`}
+                        onClick={(event) => event.stopPropagation()}
+                    >
+                        <div className={styles.modalHeading}>
+                            <div>
+                                <strong>{selectedEvent.title}</strong>
+                                <span>{currentIndex + 1} / {photos.length}</span>
+                            </div>
+                            <button type="button" onClick={() => setModalOpen(false)} aria-label="Close photo viewer">×</button>
+                        </div>
+                        <div className={styles.modalImage}>
                             <Image
-                                src={images[currentIndex]}
-                                alt={`Photo ${currentIndex + 1}`}
-                                width={800}
-                                height={600}
-                                style={{ objectFit: 'contain' }}
+                                src={photos[currentIndex].image_path}
+                                alt={`${selectedEvent.title}, photo ${currentIndex + 1}`}
+                                fill
+                                sizes="90vw"
                             />
                         </div>
-                        <button className="nav next" onClick={nextImage}>&rarr;</button>
-                        <button className="close" onClick={closeModal}>&times;</button>
-                    </div>
+                        {photos.length > 1 && (
+                            <div className={styles.modalControls}>
+                                <button type="button" onClick={() => moveImage(-1)} aria-label="Previous photo">← Previous</button>
+                                <button type="button" onClick={() => moveImage(1)} aria-label="Next photo">Next →</button>
+                            </div>
+                        )}
+                    </section>
                 </div>
             )}
-
-            <style jsx>{`
-        .grid-gallery {
-          display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-          gap: 1.5rem;
-        }
-        .thumb {
-          position: relative;
-          width: 100%;
-          padding-top: 75%;
-          overflow: hidden;
-          border-radius: 16px;
-          box-shadow: 0 6px 20px rgba(0,0,0,0.1);
-          cursor: pointer;
-          border: none;
-          background: #fff;
-        }
-        .thumb:hover {
-          transform: scale(1.03);
-          box-shadow: 0 12px 30px rgba(0,0,0,0.15);
-        }
-        .modal-overlay {
-          position: fixed;
-          top: 0; left: 0;
-          width: 100%; height: 100%;
-          background: rgba(0,0,0,0.8);
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          z-index: 1000;
-        }
-        .modal-content {
-          position: relative;
-          max-width: 90%;
-          max-height: 90vh;
-          display: flex;
-          align-items: center;
-          gap: 1rem;
-          background: transparent;
-        }
-        .modal-image-wrapper {
-          flex-shrink: 0;
-          animation: zoomIn 0.4s ease;
-          max-height: 80vh;
-          overflow: auto;
-        }
-        .modal-image-wrapper img {
-          display: block;
-          height: auto;
-          max-height: 80vh;
-        }
-        .modal-image-wrapper {
-          flex-shrink: 0;
-          animation: zoomIn 0.4s ease;
-        }
-        .nav {
-          background: #48bb78;
-          border: none;
-          color: #fff;
-          font-size: 2.5rem;
-          padding: 0.5rem 1rem;
-          cursor: pointer;
-          border-radius: 8px;
-          transition: background 0.3s;
-        }
-        .nav:hover {
-          background: #2f855a;
-        }
-        .close {
-          position: absolute;
-          top: -15px;
-          right: -15px;
-          background: #fff;
-          border: none;
-          font-size: 2.5rem;
-          line-height: 1;
-          padding: 0.2rem 0.5rem;
-          cursor: pointer;
-          border-radius: 50%;
-          box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-          transition: transform 0.2s;
-        }
-        .close:hover {
-          transform: scale(1.1);
-        }
-        @keyframes fadeIn {
-          from { opacity: 0; } to { opacity: 1; }
-        }
-        @keyframes slideUp {
-          from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; }
-        }
-        @keyframes zoomIn {
-          from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; }
-        }
-        .animate-fade-in { animation: fadeIn 0.5s ease forwards; }
-        .animate-slide-up { animation: slideUp 0.4s ease forwards; }
-        .animate-zoom-in { animation: zoomIn 0.4s ease forwards; }
-      `}</style>
-        </div>
+        </section>
     );
-};
-
-export default PhotoGallery;
+}

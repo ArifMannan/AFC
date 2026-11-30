@@ -1,0 +1,19 @@
+.state {
+    display: flex;
+    min-height: 180px;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 12px;
+    color: #617267;
+    text-align: center;
+}
+
+.state p {
+    margin: 0;
+}
+
+.aboutTitle {
+    font-size: clamp(1.1rem, 1.5vw, 1.35rem);
+    line-height: 1.3;
+}

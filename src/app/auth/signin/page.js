@@ -1,25 +1,39 @@
 
 'use client';
 
-import { signIn, useSession } from "next-auth/react";
+import Image from "next/image";
+import Link from "next/link";
+import { getSession, signIn } from "next-auth/react";
 import { useState } from "react";
 import { useRouter } from 'next/navigation';
 const SigninPage = () => {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
+    const [submitting, setSubmitting] = useState(false);
     const router = useRouter();
     const handleSubmit = async (e) => {
         e.preventDefault();
-        const result = await signIn("credentials", {
-            redirect: false,
-            email,
-            password,
-        });
-        if (!result.error) {
-            router.push("/admin"); // Redirect to homepage on successful sign-in
-        } else {
-            setError("Invalid email or password");
+        setSubmitting(true);
+        setError("");
+        try {
+            const result = await signIn("credentials", {
+                redirect: false,
+                email,
+                password,
+            });
+            if (!result?.ok || result.error) {
+                setError("Invalid email or password");
+                return;
+            }
+
+            const session = await getSession();
+            router.replace(["admin", "superadmin"].includes(session?.user?.role) ? "/admin" : "/");
+        } catch (signInError) {
+            console.error("Unable to sign in:", signInError);
+            setError("Unable to sign in right now. Please try again.");
+        } finally {
+            setSubmitting(false);
         }
     };
 
@@ -34,14 +48,10 @@ const SigninPage = () => {
                         <div className="col-lg-8 col-xxl-6">
                             <div className="authentication__wrapper">
                                 <div className="d-flex justify-content-center align-items-center">
-                                    <img
+                                    <Image
                                         alt="Logo"
-                                        loading="lazy"
                                         width={80}
-                                        // height={70}
-
-                                        decoding="async"
-                                        data-nimg={1}
+                                        height={112}
                                         className='project-logo'
                                         src="/static/images/logo.jpeg"
                                     />
@@ -52,7 +62,7 @@ const SigninPage = () => {
                                 <h6 className="text-center">Welcome back
 
                                 </h6>
-                                <form onSubmit={handleSubmit} action="#" method="post">
+                                <form onSubmit={handleSubmit}>
                                     <div className="input-single">
                                         <label htmlFor="authEmailIn">Enter Your Email ID</label>
                                         <input
@@ -62,6 +72,7 @@ const SigninPage = () => {
                                             placeholder="Your email ID here"
                                             value={email}
                                             onChange={(e) => setEmail(e.target.value)}
+                                            autoComplete="email"
                                             required
                                         />
                                     </div>
@@ -74,18 +85,19 @@ const SigninPage = () => {
                                             placeholder="Enter Your Password"
                                             value={password}
                                             onChange={(e) => setPassword(e.target.value)}
+                                            autoComplete="current-password"
                                             required
                                         />
                                     </div>
-                                    <p className="forget secondary-text">
-                                        <a href="contact-us">Forgot Password?</a>
-                                    </p>
                                     <div className="section__cta text-start">
-                                        <button type="submit" className="cmn-button">
-                                            Sign In
+                                        <button type="submit" className="cmn-button" disabled={submitting}>
+                                            {submitting ? "Signing in..." : "Sign In"}
                                         </button>
                                     </div>
-                                    {error && <p>{error}</p>}
+                                    {error && <p role="alert">{error}</p>}
+                                    <p className="mt-3 text-center">
+                                        Don&apos;t have an account? <Link href="/auth/signup">Create one</Link>
+                                    </p>
                                 </form>
                             </div>
                         </div>
