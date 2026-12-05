@@ -100,7 +100,7 @@
     line-height: 1.7;
 }
 
-.panel button {
+.panel form button {
     min-height: 46px;
     padding: 0 20px;
     border: 0;
@@ -113,13 +113,25 @@
     cursor: pointer;
 }
 
-.panel button:hover {
+.panel form button:hover {
     background: #0c512f;
 }
 
-.panel button:disabled {
+.panel form button:disabled {
     opacity: 0.6;
     cursor: wait;
+}
+
+.tableToolbar {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.tableSearch {
+    width: min(100%, 460px);
 }
 
 .error,
@@ -161,5 +173,18 @@
 
     .editGrid {
         grid-template-columns: 1fr;
+    }
+
+    .tableToolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .tableSearch {
+        width: 100%;
+    }
+
+    .tableToolbar > button {
+        width: 100%;
     }
 }

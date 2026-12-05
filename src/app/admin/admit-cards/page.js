@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Button, Form, Input, Modal, Table } from "antd";
+import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
+import { Button, Form, Input, Modal, Popconfirm, Space, Table } from "antd";
 import styles from "./page.module.css";
 
 export default function AdminAdmitCardsPage() {
@@ -19,8 +20,10 @@ export default function AdminAdmitCardsPage() {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [savingEdit, setSavingEdit] = useState(false);
+    const [deletingId, setDeletingId] = useState(null);
     const [editingCard, setEditingCard] = useState(null);
     const [editOpen, setEditOpen] = useState(false);
+    const [editError, setEditError] = useState("");
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
     const inputRef = useRef(null);
@@ -108,32 +111,85 @@ export default function AdminAdmitCardsPage() {
             exam_date_time: card.exam_date_time || "",
             exam_center: card.exam_center || "",
         });
+        setEditError("");
         setError("");
+        setSuccess("");
+        setEditOpen(true);
+    }
+
+    function openAdd() {
+        setEditingCard(null);
+        editForm.resetFields();
+        editForm.setFieldsValue({
+            roll_no: "",
+            class_roll: "",
+            student_name: "",
+            father_name: "",
+            mother_name: "",
+            institute_name: "",
+            institute_eiin: "",
+            exam_date_time: "",
+            exam_center: "",
+        });
+        setEditError("");
+        setError("");
+        setSuccess("");
         setEditOpen(true);
     }
 
     async function saveCard(values) {
-        if (!editingCard) return;
+        const isEditing = Boolean(editingCard);
         setSavingEdit(true);
+        setEditError("");
+        setSuccess("");
+        try {
+            const response = await fetch("/api/admin/admit-cards", {
+                method: isEditing ? "PATCH" : "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(isEditing ? { ...values, id: editingCard.id } : values),
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || `Unable to ${isEditing ? "update" : "add"} admit card.`);
+
+            setEditOpen(false);
+            setEditingCard(null);
+            setSuccess(`Admit card ${isEditing ? "updated" : "added"} successfully.`);
+            if (!isEditing) {
+                setPage(1);
+                setQuery("");
+                setSearchValue("");
+            }
+            setReloadKey((current) => current + 1);
+        } catch (requestError) {
+            setEditError(requestError.message || `Unable to ${isEditing ? "update" : "add"} admit card.`);
+        } finally {
+            setSavingEdit(false);
+        }
+    }
+
+    async function deleteCard(card) {
+        setDeletingId(card.id);
         setError("");
         setSuccess("");
         try {
             const response = await fetch("/api/admin/admit-cards", {
-                method: "PATCH",
+                method: "DELETE",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ ...values, id: editingCard.id }),
+                body: JSON.stringify({ id: card.id }),
             });
             const data = await response.json();
-            if (!response.ok) throw new Error(data.error || "Unable to update admit card.");
+            if (!response.ok) throw new Error(data.error || "Unable to delete admit card.");
 
-            setEditOpen(false);
-            setEditingCard(null);
-            setSuccess("Admit card updated successfully.");
-            setReloadKey((current) => current + 1);
+            setSuccess(`Admit card for ${card.student_name} deleted.`);
+            if (cards.length === 1 && page > 1) {
+                setPage((current) => current - 1);
+            } else {
+                setReloadKey((current) => current + 1);
+            }
         } catch (requestError) {
-            setError(requestError.message || "Unable to update admit card.");
+            setError(requestError.message || "Unable to delete admit card.");
         } finally {
-            setSavingEdit(false);
+            setDeletingId(null);
         }
     }
 
@@ -145,9 +201,33 @@ export default function AdminAdmitCardsPage() {
         { title: "EIIN", dataIndex: "institute_eiin", key: "institute_eiin", render: (value) => value || "—" },
         { title: "Exam center", dataIndex: "exam_center", key: "exam_center", render: (value) => value || "—" },
         {
-            title: "Action",
+            title: "Actions",
             key: "action",
-            render: (_, card) => <Button onClick={() => openEdit(card)}>Edit</Button>,
+            fixed: "right",
+            width: 220,
+            render: (_, card) => (
+                <Space size="small">
+                    <Button size="small" onClick={() => openEdit(card)}>Edit</Button>
+                    <Popconfirm
+                        title="Delete admit card?"
+                        description={`Delete the record for ${card.student_name}?`}
+                        okText="Delete"
+                        okButtonProps={{ danger: true, loading: deletingId === card.id }}
+                        onConfirm={() => deleteCard(card)}
+                    >
+                        <Button
+                            size="small"
+                            danger
+                            icon={<DeleteOutlined />}
+                            title={`Delete ${card.student_name}`}
+                            aria-label={`Delete ${card.student_name}`}
+                            disabled={deletingId !== null}
+                        >
+                            Delete student
+                        </Button>
+                    </Popconfirm>
+                </Space>
+            ),
         },
     ];
 
@@ -211,18 +291,23 @@ export default function AdminAdmitCardsPage() {
                         <span>{filteredCount} matching admit cards</span>
                     </div>
                 </div>
-                <Input.Search
-                    allowClear
-                    enterButton="Search"
-                    placeholder="Search roll, student, institute, or exam center"
-                    value={searchValue}
-                    onChange={(event) => setSearchValue(event.target.value)}
-                    onSearch={(value) => {
-                        setPage(1);
-                        setQuery(value.trim());
-                    }}
-                    style={{ maxWidth: 460, marginBottom: 16 }}
-                />
+                <div className={styles.tableToolbar}>
+                    <Input.Search
+                        className={styles.tableSearch}
+                        allowClear
+                        enterButton="Search"
+                        placeholder="Search roll, student, institute, or exam center"
+                        value={searchValue}
+                        onChange={(event) => setSearchValue(event.target.value)}
+                        onSearch={(value) => {
+                            setPage(1);
+                            setQuery(value.trim());
+                        }}
+                    />
+                    <Button type="primary" icon={<PlusOutlined />} onClick={openAdd}>
+                        Add student
+                    </Button>
+                </div>
                 <Table
                     rowKey="id"
                     columns={columns}
@@ -246,7 +331,7 @@ export default function AdminAdmitCardsPage() {
             </section>
 
             <Modal
-                title="Edit admit card"
+                title={editingCard ? "Edit admit card" : "Add student admit card"}
                 open={editOpen}
                 onCancel={() => {
                     if (savingEdit) return;
@@ -255,10 +340,11 @@ export default function AdminAdmitCardsPage() {
                 }}
                 onOk={() => editForm.submit()}
                 confirmLoading={savingEdit}
-                okText="Save changes"
+                okText={editingCard ? "Save changes" : "Add student"}
                 width={720}
                 destroyOnClose
             >
+                {editError && <p className={styles.error} role="alert">{editError}</p>}
                 <Form form={editForm} layout="vertical" onFinish={saveCard}>
                     <div className={styles.editGrid}>
                         <Form.Item name="roll_no" label="Roll number" rules={[{ required: true, whitespace: true }]}>

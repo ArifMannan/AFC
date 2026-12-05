@@ -1,10 +1,42 @@
 import bcrypt from "bcrypt";
+import { randomInt } from "node:crypto";
 import { executeQuery } from "@/lib/db";
 
 let schemaPromise;
 
 function normalizeEmail(value) {
     return typeof value === "string" ? value.trim().toLowerCase() : "";
+}
+
+async function insertAuthUser(columns, values, email, { ignoreExistingEmail = false } = {}) {
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+        const id = randomInt(1, 2 ** 31);
+        try {
+            await executeQuery(
+                `INSERT INTO site_auth_users (id, ${columns})
+                 VALUES (?, ${values.map(() => "?").join(", ")})`,
+                [id, ...values]
+            );
+            return id;
+        } catch (error) {
+            if (error.code !== "ER_DUP_ENTRY") throw error;
+
+            const [existingId] = await executeQuery(
+                "SELECT id FROM site_auth_users WHERE id = ?",
+                [id]
+            );
+            if (existingId) continue;
+
+            const [existingEmail] = await executeQuery(
+                "SELECT id FROM site_auth_users WHERE email = ?",
+                [email]
+            );
+            if (existingEmail && ignoreExistingEmail) return existingEmail.id;
+            throw error;
+        }
+    }
+
+    throw new Error("Unable to allocate a unique account ID");
 }
 
 async function importLegacyUsers() {
@@ -78,16 +110,18 @@ async function bootstrapAdmin() {
     }
 
     const passwordHash = await bcrypt.hash(bootstrapPassword, 12);
-    await executeQuery(
-        `INSERT IGNORE INTO site_auth_users (name, email, password_hash, role)
-         VALUES (?, ?, ?, 'admin')`,
+    await insertAuthUser(
+        "name, email, password_hash, role",
         [
             typeof process.env.INITIAL_ADMIN_NAME === "string" && process.env.INITIAL_ADMIN_NAME.trim()
                 ? process.env.INITIAL_ADMIN_NAME.trim().slice(0, 150)
                 : "AFC Administrator",
             bootstrapEmail,
             passwordHash,
-        ]
+            "admin",
+        ],
+        bootstrapEmail,
+        { ignoreExistingEmail: true }
     );
 }
 
@@ -153,11 +187,9 @@ export async function createAuthUser({
 }) {
     await ensureAuthUsersTable();
     const passwordHash = await bcrypt.hash(password, 12);
-    const result = await executeQuery(
-        `INSERT INTO site_auth_users
-            (name, email, password_hash, role, category, designation, occupation, phone,
-             blood_group, birthdate, present_address, photo_path, cloudinary_public_id)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    return insertAuthUser(
+        `name, email, password_hash, role, category, designation, occupation, phone,
+         blood_group, birthdate, present_address, photo_path, cloudinary_public_id`,
         [
             name,
             normalizeEmail(email),
@@ -172,7 +204,7 @@ export async function createAuthUser({
             presentAddress,
             photoPath,
             cloudinaryPublicId,
-        ]
+        ],
+        normalizeEmail(email)
     );
-    return result.insertId;
 }

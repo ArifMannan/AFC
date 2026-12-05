@@ -1,3 +1,4 @@
+import { randomInt } from "node:crypto";
 import { getToken } from "next-auth/jwt";
 import { NextResponse } from "next/server";
 import { ensureAdmitCardsTable, parseAdmitCardDocument, replaceAdmitCards } from "@/lib/admitCards";
@@ -10,12 +11,73 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_DOCUMENT_SIZE = 10 * 1024 * 1024;
+const CARD_FIELDS = [
+    ["roll_no", 80, true],
+    ["class_roll", 80, false],
+    ["student_name", 180, true],
+    ["father_name", 180, false],
+    ["mother_name", 180, false],
+    ["institute_name", 255, true],
+    ["institute_eiin", 32, false],
+    ["exam_date_time", 255, false],
+    ["exam_center", 255, false],
+];
 
 function response(body, status = 200) {
     return NextResponse.json(body, {
         status,
         headers: { "Cache-Control": "no-store, max-age=0" },
     });
+}
+
+function validateCardValues(body) {
+    const values = {};
+    for (const [field, maxLength, required] of CARD_FIELDS) {
+        const value = typeof body?.[field] === "string" ? body[field].trim() : "";
+        if ((required && !value) || value.length > maxLength) {
+            return { error: `Enter a valid ${field.replaceAll("_", " ")}.` };
+        }
+        values[field] = value || null;
+    }
+    return { values };
+}
+
+async function insertAdmitCard(values) {
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+        const id = randomInt(1, 2 ** 48);
+        try {
+            await executeQuery(
+                `INSERT INTO site_admit_cards
+                    (id, roll_no, class_roll, student_name, father_name, mother_name, institute_name,
+                     institute_eiin, exam_date_time, exam_center)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                [
+                    id,
+                    values.roll_no,
+                    values.class_roll,
+                    values.student_name,
+                    values.father_name,
+                    values.mother_name,
+                    values.institute_name,
+                    values.institute_eiin,
+                    values.exam_date_time,
+                    values.exam_center,
+                ]
+            );
+            return id;
+        } catch (error) {
+            if (error.code !== "ER_DUP_ENTRY") throw error;
+
+            const [existingId] = await executeQuery(
+                "SELECT id FROM site_admit_cards WHERE id = ? LIMIT 1",
+                [id]
+            );
+            if (existingId) continue;
+            throw error;
+        }
+    }
+
+    throw new Error("Unable to allocate a unique admit-card ID");
 }
 
 async function requireCurrentAdmin(request) {
@@ -34,6 +96,21 @@ export async function POST(request) {
     try {
         const admin = await requireCurrentAdmin(request);
         if (!admin) return response({ error: "Admin access required" }, 401);
+
+        if (request.headers.get("content-type")?.includes("application/json")) {
+            const body = await request.json();
+            const { values, error } = validateCardValues(body);
+            if (error) return response({ error }, 400);
+
+            await ensureAdmitCardsTable();
+            const id = await insertAdmitCard(values);
+            await recordAdminAction(request, {
+                action: "create",
+                resource: "admit_card",
+                resourceId: id,
+            });
+            return response({ id }, 201);
+        }
 
         const formData = await request.formData();
         const document = formData.get("document");
@@ -59,6 +136,10 @@ export async function POST(request) {
         return response({ imported: cards.length, skipped });
     } catch (error) {
         if (error.status === 400) return response({ error: error.message }, 400);
+        if (error instanceof SyntaxError) return response({ error: "Invalid request data." }, 400);
+        if (error.code === "ER_DUP_ENTRY") {
+            return response({ error: "That roll number is already assigned to another student." }, 409);
+        }
         console.error("Unable to import admit-card document:", error);
         return response({ error: "Unable to import admit cards. Check the database connection and try again." }, 500);
     }
@@ -92,7 +173,7 @@ export async function GET(request) {
                 `SELECT id, roll_no, class_roll, student_name, father_name, mother_name, institute_name,
                         institute_eiin, exam_date_time, exam_center
                  FROM site_admit_cards ${where}
-                 ORDER BY student_name ASC, id ASC
+                 ORDER BY CAST(roll_no AS UNSIGNED) DESC, roll_no DESC, id DESC
                  LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}`,
                 searchValues
             ),
@@ -115,25 +196,8 @@ export async function PATCH(request) {
             return response({ error: "Choose a valid admit card to update." }, 400);
         }
 
-        const fields = [
-            ["roll_no", 80, true],
-            ["class_roll", 80, false],
-            ["student_name", 180, true],
-            ["father_name", 180, false],
-            ["mother_name", 180, false],
-            ["institute_name", 255, true],
-            ["institute_eiin", 32, false],
-            ["exam_date_time", 255, false],
-            ["exam_center", 255, false],
-        ];
-        const values = {};
-        for (const [field, maxLength, required] of fields) {
-            const value = typeof body[field] === "string" ? body[field].trim() : "";
-            if ((required && !value) || value.length > maxLength) {
-                return response({ error: `Enter a valid ${field.replaceAll("_", " ")}.` }, 400);
-            }
-            values[field] = value || null;
-        }
+        const { values, error } = validateCardValues(body);
+        if (error) return response({ error }, 400);
 
         await ensureAdmitCardsTable();
         await executeQuery(
@@ -175,5 +239,37 @@ export async function PATCH(request) {
         }
         console.error("Unable to update admit card:", error);
         return response({ error: "Unable to update this admit card." }, 500);
+    }
+}
+
+export async function DELETE(request) {
+    try {
+        const admin = await requireCurrentAdmin(request);
+        if (!admin) return response({ error: "Admin access required" }, 401);
+
+        const body = await request.json();
+        const id = Number(body?.id);
+        if (!Number.isSafeInteger(id) || id < 1) {
+            return response({ error: "Choose a valid admit card to delete." }, 400);
+        }
+
+        await ensureAdmitCardsTable();
+        const [card] = await executeQuery(
+            "SELECT id FROM site_admit_cards WHERE id = ? LIMIT 1",
+            [id]
+        );
+        if (!card) return response({ error: "Admit card not found." }, 404);
+
+        await executeQuery("DELETE FROM site_admit_cards WHERE id = ?", [id]);
+        await recordAdminAction(request, {
+            action: "delete",
+            resource: "admit_card",
+            resourceId: id,
+        });
+        return response({ success: true });
+    } catch (error) {
+        if (error instanceof SyntaxError) return response({ error: "Invalid request data." }, 400);
+        console.error("Unable to delete admit card:", error);
+        return response({ error: "Unable to delete this admit card." }, 500);
     }
 }

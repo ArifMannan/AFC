@@ -12,20 +12,37 @@ const pool = mysql.createPool({
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0,
+    maxIdle: 5,
+    idleTimeout: 60_000,
+    connectTimeout: 10_000,
+    enableKeepAlive: true,
+    keepAliveInitialDelay: 0,
 });
 
-export const executeQuery = (queryString, params = []) => {
-    return new Promise(async (resolve, reject) => {
-        try {
-            const connection = await pool.getConnection();
-            const [results] = await connection.execute(queryString, params);
-            resolve(results);
-            connection.release();
-        } catch (err) {
-            console.error('Error executing query:', err);
-            reject(err);
+const BROKEN_CONNECTION_ERRORS = new Set([
+    'ECONNRESET',
+    'ECONNREFUSED',
+    'EPIPE',
+    'ETIMEDOUT',
+    'PROTOCOL_CONNECTION_LOST',
+]);
+
+export const executeQuery = async (queryString, params = []) => {
+    let connection;
+    try {
+        connection = await pool.getConnection();
+        const [results] = await connection.execute(queryString, params);
+        return results;
+    } catch (error) {
+        if (connection && (error.fatal || BROKEN_CONNECTION_ERRORS.has(error.code))) {
+            connection.destroy();
+            connection = null;
         }
-    });
+        console.error('Error executing query:', error);
+        throw error;
+    } finally {
+        connection?.release();
+    }
 };
 
 export default pool;
