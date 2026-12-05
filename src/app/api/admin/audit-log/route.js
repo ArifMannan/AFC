@@ -46,17 +46,22 @@ export async function GET(request) {
             : 20;
         const query = (searchParams.get("q") || "").trim().slice(0, 120);
         const where = query
-            ? "WHERE action LIKE ? OR resource LIKE ? OR actor_role LIKE ? OR resource_id LIKE ?"
+            ? `WHERE audit.action LIKE ? OR audit.resource LIKE ? OR audit.actor_role LIKE ?
+               OR audit.resource_id LIKE ? OR actor.name LIKE ? OR actor.email LIKE ?`
             : "";
-        const values = query ? Array(4).fill(`%${query}%`) : [];
+        const values = query ? Array(6).fill(`%${query}%`) : [];
+        const from = `FROM site_admin_audit_log audit
+                      LEFT JOIN site_auth_users actor ON actor.id = audit.actor_user_id`;
         const [countRows, rows] = await Promise.all([
-            executeQuery(`SELECT COUNT(*) AS count FROM site_admin_audit_log ${where}`, values),
+            executeQuery(`SELECT COUNT(*) AS count ${from} ${where}`, values),
             executeQuery(
-                `SELECT id, actor_user_id, actor_role, action, resource, resource_id, details, created_at
-                 FROM site_admin_audit_log ${where}
-                 ORDER BY created_at DESC, id DESC
-                 LIMIT ? OFFSET ?`,
-                [...values, pageSize, (page - 1) * pageSize]
+                `SELECT audit.id, audit.actor_user_id, actor.name AS actor_name, actor.email AS actor_email,
+                        audit.actor_role, audit.action, audit.resource, audit.resource_id, audit.details,
+                        audit.created_at
+                 ${from} ${where}
+                 ORDER BY audit.created_at DESC, audit.id DESC
+                 LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}`,
+                values
             ),
         ]);
         const events = rows.map((row) => ({

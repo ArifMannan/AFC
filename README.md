@@ -22,7 +22,7 @@ You can start editing the page by modifying `app/page.js`. The page auto-updates
 
 Admins can upload and manage image notices at `/admin/notices`. Multiple notices can be active at once; public-site visitors can view all active notices on `/notices`, while the newest active notice appears in a dismissible popup once per browser tab session. The `site_notices` MySQL table is created automatically on first use, and existing tables are upgraded to include the Cloudinary image ID column; the configured database user must be allowed to create and alter tables.
 
-Uploads are stored under `public/uploads/notices` on a persistent Node.js host. On Vercel, configure `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` to store notice images in Cloudinary. `CLOUDINARY_API_FOLDER` is optional and defaults to `afc-notices`.
+Without Cloudinary credentials, notice uploads in local development are stored under `public/uploads/notices`. Configure `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` to send uploads to Cloudinary in local development and on Vercel. These credentials are required for all uploads on Vercel. `CLOUDINARY_API_FOLDER` is optional and defaults to `afc-notices`.
 
 Homepage banners can be managed at `/admin/banner`. The current homepage slides are imported into the `site_banners` table on first use; the table is created automatically and the database user must be allowed to create tables. Banner uploads are cropped to 16:9 and saved at 1920 × 1080 pixels. On Vercel, banner images use the Cloudinary credentials above; `CLOUDINARY_BANNER_FOLDER` is optional and defaults to `afc-banners`.
 
@@ -60,5 +60,17 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 ## Deploy on Vercel
 
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+
+### Configure Cloudinary uploads
+
+In the Cloudinary dashboard, create or select a product environment and copy its cloud name, API key, and API secret. In Vercel, open **Project Settings → Environment Variables** and add these server-side variables:
+
+- `CLOUDINARY_CLOUD_NAME`
+- `CLOUDINARY_API_KEY`
+- `CLOUDINARY_API_SECRET`
+
+Set them for every environment where uploads should work (Production, and Preview if needed), then redeploy. Keep the API secret private: do not add a `NEXT_PUBLIC_` prefix, commit real credentials, or paste the secret into client-side code. Folder variables such as `CLOUDINARY_BANNER_FOLDER` are optional; the application uses defaults when they are omitted.
+
+For local development, set the same three values in `.env.local`. When all three are present, server-side uploads are stored in Cloudinary instead of `public/uploads`.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.

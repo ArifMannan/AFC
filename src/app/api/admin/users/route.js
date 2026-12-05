@@ -57,8 +57,8 @@ export async function GET(request) {
                         birthdate, present_address, created_at
                  FROM site_auth_users ${where}
                  ORDER BY created_at DESC, id DESC
-                 LIMIT ? OFFSET ?`,
-                [...searchValues, pageSize, (page - 1) * pageSize]
+                 LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}`,
+                searchValues
             ),
         ]);
         return json({ users, count: Number(countRows[0].count), page, pageSize });

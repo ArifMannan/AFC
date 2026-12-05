@@ -1,5 +1,6 @@
 import fs from "fs/promises";
 import path from "path";
+import { randomInt } from "node:crypto";
 import { getToken } from "next-auth/jwt";
 import { recordAdminAction } from "@/lib/adminTelemetry";
 import { hasAdminAccess } from "@/lib/authRoles";
@@ -117,6 +118,25 @@ function isSafeLink(link) {
     }
 }
 
+async function insertBanner(values) {
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+        const id = randomInt(1, 2 ** 31);
+        try {
+            await pool.execute(
+                `INSERT INTO site_banners
+                    (id, seq_id, title, sub_title, link, image_path, cloudinary_public_id, is_active)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, 1)`,
+                [id, ...values]
+            );
+            return id;
+        } catch (error) {
+            if (error.code !== "ER_DUP_ENTRY" || attempt === 4) {
+                throw error;
+            }
+        }
+    }
+}
+
 export async function GET(request) {
     const adminView = new URL(request.url).searchParams.get("admin") === "1";
     if (adminView && !(await requireAdmin(request))) {
@@ -185,18 +205,15 @@ export async function POST(request) {
             cloudinaryFolder: process.env.CLOUDINARY_BANNER_FOLDER || "afc-banners",
         });
 
-        const [result] = await pool.execute(
-            `INSERT INTO site_banners
-                (seq_id, title, sub_title, link, image_path, cloudinary_public_id, is_active)
-             VALUES (?, ?, ?, ?, ?, ?, 1)`,
+        const bannerId = await insertBanner(
             [seqId, title, subTitle, link, storedImage.assetPath, storedImage.publicId || null]
         );
         await recordAdminAction(request, {
             action: "create",
             resource: "banner",
-            resourceId: result.insertId,
+            resourceId: bannerId,
         });
-        return NextResponse.json({ id: result.insertId }, { status: 201 });
+        return NextResponse.json({ id: bannerId }, { status: 201 });
     } catch (error) {
         if (storedImage?.filePath) {
             await fs.unlink(storedImage.filePath).catch((cleanupError) => {

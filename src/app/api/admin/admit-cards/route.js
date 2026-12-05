@@ -93,8 +93,8 @@ export async function GET(request) {
                         institute_eiin, exam_date_time, exam_center
                  FROM site_admit_cards ${where}
                  ORDER BY student_name ASC, id ASC
-                 LIMIT ? OFFSET ?`,
-                [...searchValues, pageSize, (page - 1) * pageSize]
+                 LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}`,
+                searchValues
             ),
         ]);
         return response({ count: Number(countRows[0].count), cards, page, pageSize });

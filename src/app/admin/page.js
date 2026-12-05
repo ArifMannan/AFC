@@ -69,6 +69,18 @@ export default function AdminDashboard() {
                 <span>{event.action.replaceAll("_", " ")} · {event.resource.replaceAll("_", " ")}</span>
             ),
         },
+        {
+            title: "User",
+            key: "actor",
+            render: (_, event) => (
+                <div>
+                    <strong>{event.actor_name || `Account #${event.actor_user_id}`}</strong>
+                    {event.actor_email && (
+                        <div><Typography.Text type="secondary">{event.actor_email}</Typography.Text></div>
+                    )}
+                </div>
+            ),
+        },
         { title: "Role", dataIndex: "actor_role", key: "actor_role", render: (role) => <Tag>{role}</Tag> },
         { title: "Time", dataIndex: "created_at", key: "created_at", render: formatDateTime },
     ];

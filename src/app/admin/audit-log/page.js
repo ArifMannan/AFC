@@ -52,7 +52,18 @@ export default function AuditLogPage() {
 
     const columns = [
         { title: "Time", dataIndex: "created_at", key: "created_at", render: formatDateTime },
-        { title: "Actor", dataIndex: "actor_user_id", key: "actor_user_id", render: (id) => `Account #${id}` },
+        {
+            title: "Actor",
+            key: "actor",
+            render: (_, event) => (
+                <div>
+                    <strong>{event.actor_name || `Account #${event.actor_user_id}`}</strong>
+                    {event.actor_email && (
+                        <div><Typography.Text type="secondary">{event.actor_email}</Typography.Text></div>
+                    )}
+                </div>
+            ),
+        },
         { title: "Role", dataIndex: "actor_role", key: "actor_role", render: (role) => <Tag color="purple">{role}</Tag> },
         { title: "Action", dataIndex: "action", key: "action", render: (action) => action.replaceAll("_", " ") },
         { title: "Resource", dataIndex: "resource", key: "resource", render: (resource) => resource.replaceAll("_", " ") },
@@ -85,7 +96,7 @@ export default function AuditLogPage() {
             <Input.Search
                 allowClear
                 enterButton="Search"
-                placeholder="Search action, resource, or record ID"
+                placeholder="Search action, resource, record ID, name, or email"
                 value={queryInput}
                 onChange={(event) => setQueryInput(event.target.value)}
                 onSearch={(value) => {

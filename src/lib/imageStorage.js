@@ -10,23 +10,25 @@ export async function saveMediaBuffer(imageBuffer, {
     resourceType = "image",
 }) {
     const filename = `${randomUUID()}.${extension}`;
-    if (!process.env.VERCEL) {
-        const uploadDirectory = path.join(process.cwd(), "public", "uploads", localDirectory);
+    const { CLOUDINARY_CLOUD_NAME: cloudName, CLOUDINARY_API_KEY: apiKey, CLOUDINARY_API_SECRET: apiSecret } = process.env;
+    const hasCloudinaryCredentials = Boolean(cloudName && apiKey && apiSecret);
+    if (!hasCloudinaryCredentials && !process.env.VERCEL) {
+        const uploadDirectory = path.join(process.cwd(), "public", "uploads", localDirectory || "");
         await fs.mkdir(uploadDirectory, { recursive: true });
         const filePath = path.join(uploadDirectory, filename);
         await fs.writeFile(filePath, imageBuffer);
-        return { assetPath: `/uploads/${localDirectory}/${filename}`, filePath, resourceType };
+        const folderPath = localDirectory ? `${localDirectory}/` : "";
+        return { assetPath: `/uploads/${folderPath}${filename}`, filePath, resourceType };
     }
 
-    const { CLOUDINARY_CLOUD_NAME: cloudName, CLOUDINARY_API_KEY: apiKey, CLOUDINARY_API_SECRET: apiSecret } = process.env;
-    if (!cloudName || !apiKey || !apiSecret) {
+    if (!hasCloudinaryCredentials) {
         const error = new Error("File uploads on Vercel require CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET");
         error.status = 503;
         throw error;
     }
 
     const fileId = filename.replace(/\.[^.]+$/, "");
-    const publicId = resourceType === "raw" ? `${fileId}.${extension}` : fileId;
+    const publicId = ["raw", "auto"].includes(resourceType) ? `${fileId}.${extension}` : fileId;
     const timestamp = Math.floor(Date.now() / 1000);
     const signature = createHash("sha1")
         .update(`folder=${cloudinaryFolder}&public_id=${publicId}&timestamp=${timestamp}${apiSecret}`)
@@ -50,7 +52,11 @@ export async function saveMediaBuffer(imageBuffer, {
         throw error;
     }
 
-    return { assetPath: result.secure_url, publicId: result.public_id, resourceType };
+    return {
+        assetPath: result.secure_url,
+        publicId: result.public_id,
+        resourceType: result.resource_type || resourceType,
+    };
 }
 
 export async function deleteCloudinaryAsset(publicId, resourceType = "image") {

@@ -64,8 +64,11 @@
     flex: 1;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 768px) {
     .sidebarColumn {
+        position: absolute;
+        width: 0;
         height: 0;
+        flex: 0 0 0;
     }
 }

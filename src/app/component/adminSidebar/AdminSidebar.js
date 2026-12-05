@@ -57,16 +57,18 @@ const hexToRgba = (hex, alpha) => {
 
   return `rgba(${r}, ${g}, ${b}, ${alpha})`
 }
-const AdminSidebar = () => {
+const AdminSidebar = ({ toggled, onToggledChange }) => {
   const [collapsed, setCollapsed] = useState(false)
-  const [toggled, setToggled] = useState(false)
-  const [broken, setBroken] = useState(false)
   const [rtl, setRtl] = useState(false)
   const [hasImage, setHasImage] = useState(false)
   const [theme, setTheme] = useState("dark")
   const pathname = usePathname()
   const router = useRouter();
   const { data: session } = useSession();
+  const navigateTo = (href) => {
+    onToggledChange(false);
+    router.push(href);
+  };
   const menuItemStyles = {
     root: {
       fontSize: "13px",
@@ -117,10 +119,13 @@ const AdminSidebar = () => {
       }}
     >
       <Sidebar
+        id="admin-navigation-sidebar"
         collapsed={collapsed}
         toggled={toggled}
-        onBackdropClick={() => setToggled(false)}
-        onBreakPoint={setBroken}
+        onBackdropClick={() => onToggledChange(false)}
+        onBreakPoint={(broken) => {
+          if (!broken) onToggledChange(false);
+        }}
         image="https://user-images.githubusercontent.com/25878302/144499035-2911184c-76d3-4611-86e7-bc4e8ff84ff5.jpg"
         rtl={rtl}
         breakPoint="md"
@@ -167,7 +172,7 @@ const AdminSidebar = () => {
             </div>
             <Menu className='sidebar-menu' menuItemStyles={menuItemStyles}>
               <MenuItem
-                onClick={() => router.push('/admin')}
+                onClick={() => navigateTo('/admin')}
                 className={pathname === '/admin' ? 'menu-active fs-6' : "fs-6"}
                 icon={<i className="las la-tachometer-alt fs-5"></i>}
               >
@@ -187,70 +192,70 @@ const AdminSidebar = () => {
                 <MenuItem> Bar charts</MenuItem>
               </SubMenu> */}
               <MenuItem
-                onClick={() => router.push('/admin/banner')}
+                onClick={() => navigateTo('/admin/banner')}
                 className={pathname.includes('admin/banner') ? 'menu-active fs-6' : "fs-6"}
                 icon={<i className="las la-sliders-h fs-5"></i>}
               >
                 Banner
               </MenuItem>
               <MenuItem
-                onClick={() => router.push('/admin/notices')}
+                onClick={() => navigateTo('/admin/notices')}
                 className={pathname.includes('admin/notices') ? 'menu-active fs-6' : "fs-6"}
                 icon={<i className="las la-bullhorn fs-5"></i>}
               >
                 Site Notices
               </MenuItem>
               <MenuItem
-                onClick={() => router.push('/admin/admit-cards')}
+                onClick={() => navigateTo('/admin/admit-cards')}
                 className={pathname.includes('admin/admit-cards') ? 'menu-active fs-6' : "fs-6"}
                 icon={<i className="las la-id-card fs-5"></i>}
               >
                 Admit Cards
               </MenuItem>
               <MenuItem
-                onClick={() => router.push('/admin/scholarship-results')}
+                onClick={() => navigateTo('/admin/scholarship-results')}
                 className={pathname.includes('admin/scholarship-results') ? 'menu-active fs-6' : "fs-6"}
                 icon={<i className="las la-award fs-5"></i>}
               >
                 Scholarship Results
               </MenuItem>
               <MenuItem
-                onClick={() => router.push('/admin/gallery')}
+                onClick={() => navigateTo('/admin/gallery')}
                 className={pathname.includes('admin/gallery') ? 'menu-active fs-6' : "fs-6"}
                 icon={<i className="las la-images fs-5"></i>}
               >
                 Photo Gallery
               </MenuItem>
               <MenuItem
-                onClick={() => router.push('/admin/members')}
+                onClick={() => navigateTo('/admin/members')}
                 className={pathname.includes('admin/members') ? 'menu-active fs-6' : "fs-6"}
                 icon={<i className="las la-users fs-5"></i>}
               >
                 Members
               </MenuItem>
               <MenuItem
-                onClick={() => router.push('/admin/about-us')}
+                onClick={() => navigateTo('/admin/about-us')}
                 className={pathname.includes('admin/about-us') ? 'menu-active fs-6' : "fs-6"}
                 icon={<i className="las la-info-circle fs-5"></i>}
               >
                 About Us
               </MenuItem>
               <MenuItem
-                onClick={() => router.push('/admin/join-club')}
+                onClick={() => navigateTo('/admin/join-club')}
                 className={pathname.includes('admin/join-club') ? 'menu-active fs-6' : "fs-6"}
                 icon={<i className="las la-user-plus fs-5"></i>}
               >
                 Join Club
               </MenuItem>
               <MenuItem
-                onClick={() => router.push('/admin/sponsors')}
+                onClick={() => navigateTo('/admin/sponsors')}
                 className={pathname.includes('admin/sponsors') ? 'menu-active fs-6' : "fs-6"}
                 icon={<i className="las la-handshake fs-5"></i>}
               >
                 Sponsors
               </MenuItem>
               <MenuItem
-                onClick={() => router.push('/admin/blogs')}
+                onClick={() => navigateTo('/admin/blogs')}
                 className={pathname.includes('admin/blogs') ? 'menu-active fs-6' : "fs-6"}
                 icon={<i className="las la-newspaper fs-5"></i>}
               >
@@ -258,7 +263,7 @@ const AdminSidebar = () => {
               </MenuItem>
               {session?.user?.role === "superadmin" && (
                 <MenuItem
-                  onClick={() => router.push('/admin/analytics')}
+                  onClick={() => navigateTo('/admin/analytics')}
                   className={pathname.includes('admin/analytics') ? 'menu-active fs-6' : "fs-6"}
                   icon={<i className="las la-chart-line fs-5"></i>}
                 >
@@ -267,7 +272,7 @@ const AdminSidebar = () => {
               )}
               {session?.user?.role === "superadmin" && (
                 <MenuItem
-                  onClick={() => router.push('/admin/audit-log')}
+                  onClick={() => navigateTo('/admin/audit-log')}
                   className={pathname.includes('admin/audit-log') ? 'menu-active fs-6' : "fs-6"}
                   icon={<i className="las la-clipboard-list fs-5"></i>}
                 >
@@ -276,7 +281,7 @@ const AdminSidebar = () => {
               )}
               {session?.user?.role === "superadmin" && (
                 <MenuItem
-                  onClick={() => router.push('/admin/users')}
+                  onClick={() => navigateTo('/admin/users')}
                   className={pathname.includes('admin/users') ? 'menu-active fs-6' : "fs-6"}
                   icon={<i className="las la-user-shield fs-5"></i>}
                 >
@@ -340,23 +345,6 @@ const AdminSidebar = () => {
           <SidebarFooter collapsed={collapsed} />
         </div>
       </Sidebar>
-      <main className='toggle-position'>
-        <div style={{ padding: "16px 24px", color: "#44596e" }}>
-          <div style={{ marginBottom: "16px" }}>
-            {broken &&
-              <>
-                <div onClick={() => setToggled(!toggled)}>
-                  <i style={{ fontSize: "48px" }} className="las la-bars "></i>
-                </div>
-              </>
-
-            }
-          </div>
-
-
-        </div>
-      </main>
-
     </div>
   )
 }

@@ -1,37 +1,45 @@
-import path from 'path';
-import fs from 'fs';
+import { saveMediaBuffer } from "@/lib/imageStorage";
 
 const isVercel = Boolean(process.env.VERCEL);
-const hasCloudinary = Boolean(process.env.CLOUDINARY_CLOUD_NAME);
+const hasCloudinary = Boolean(
+    process.env.CLOUDINARY_CLOUD_NAME
+    && process.env.CLOUDINARY_API_KEY
+    && process.env.CLOUDINARY_API_SECRET
+);
 
-/**
- * On Vercel the filesystem is read-only except /tmp, and nothing persists.
- * Local disk upload works in dev; production uploads need Cloudinary (configure later).
- */
 export function canPersistUploads() {
     return !isVercel || hasCloudinary;
 }
 
-export async function saveProfilePhoto(file, filename) {
+export async function saveProfilePhoto(file) {
     if (!file || file.size === 0) {
         return null;
     }
 
     if (isVercel && !hasCloudinary) {
-        console.warn(
-            'Profile photo not saved: set CLOUDINARY_* env vars for uploads on Vercel.'
-        );
-        return null;
+        const error = new Error("Profile photo uploads on Vercel require Cloudinary credentials");
+        error.status = 503;
+        throw error;
     }
 
-    const uploadDir = path.join(process.cwd(), 'public', 'static', 'images', 'profile');
-    if (!fs.existsSync(uploadDir)) {
-        fs.mkdirSync(uploadDir, { recursive: true });
+    const types = {
+        "image/jpeg": "jpg",
+        "image/png": "png",
+        "image/webp": "webp",
+    };
+    const extension = types[file.type];
+    if (!extension) {
+        const error = new Error("Profile photos must be JPG, PNG, or WebP");
+        error.status = 400;
+        throw error;
     }
 
-    const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
-    const fullPath = path.join(uploadDir, filename);
-    fs.writeFileSync(fullPath, buffer);
-    return `/static/images/profile/${filename}`;
+    const buffer = Buffer.from(await file.arrayBuffer());
+    const stored = await saveMediaBuffer(buffer, {
+        extension,
+        mimeType: file.type,
+        localDirectory: "profile",
+        cloudinaryFolder: process.env.CLOUDINARY_AUTH_USERS_FOLDER || "afc-auth-users",
+    });
+    return stored.assetPath;
 }

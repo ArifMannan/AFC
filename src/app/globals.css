@@ -148,10 +148,6 @@ body,
     margin-bottom: 10px;
 }
 
-.toggle-position {
-    position: fixed;
-}
-
 .page-wrapper {
     margin-top: 75px;
     margin-left: 1vh;
