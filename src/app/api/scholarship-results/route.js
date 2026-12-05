@@ -1,5 +1,6 @@
 import fs from "fs/promises";
 import path from "path";
+import { randomInt } from "node:crypto";
 import { getToken } from "next-auth/jwt";
 import { recordAdminAction } from "@/lib/adminTelemetry";
 import { hasAdminAccess } from "@/lib/authRoles";
@@ -99,6 +100,25 @@ async function ensureResultsTable() {
     await schemaPromise;
 }
 
+async function insertScholarshipResult(values) {
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+        const id = randomInt(1, 2 ** 31);
+        try {
+            await pool.execute(
+                `INSERT INTO scholarship_results
+                    (id, year, title, subtitle, file_path, file_type, cloudinary_public_id, is_active)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, 1)`,
+                [id, ...values]
+            );
+            return id;
+        } catch (error) {
+            if (error.code !== "ER_DUP_ENTRY" || attempt === 4) {
+                throw error;
+            }
+        }
+    }
+}
+
 async function requireAdmin(request) {
     const token = await getToken({
         req: request,
@@ -163,13 +183,10 @@ async function saveCloudinaryResult(request) {
 
         uploadedAsset = { publicId, resourceType };
         await ensureResultsTable();
-        const [result] = await pool.execute(
-            `INSERT INTO scholarship_results
-                (year, title, subtitle, file_path, file_type, cloudinary_public_id, is_active)
-             VALUES (?, ?, ?, ?, ?, ?, 1)`,
+        const resultId = await insertScholarshipResult(
             [year, title, subtitle, filePath, fileType, publicId]
         );
-        return NextResponse.json({ id: result.insertId }, { status: 201 });
+        return NextResponse.json({ id: resultId }, { status: 201 });
     } catch (error) {
         if (uploadedAsset) {
             await deleteCloudinaryAsset(uploadedAsset.publicId, uploadedAsset.resourceType).catch((cleanupError) => {
@@ -252,18 +269,15 @@ export async function POST(request) {
             resourceType: fileType.resourceType,
         });
 
-        const [result] = await pool.execute(
-            `INSERT INTO scholarship_results
-                (year, title, subtitle, file_path, file_type, cloudinary_public_id, is_active)
-             VALUES (?, ?, ?, ?, ?, ?, 1)`,
+        const resultId = await insertScholarshipResult(
             [year, title, subtitle, storedFile.assetPath, fileType.fileType, storedFile.publicId || null]
         );
         await recordAdminAction(request, {
             action: "create",
             resource: "scholarship_result",
-            resourceId: result.insertId,
+            resourceId: resultId,
         });
-        return NextResponse.json({ id: result.insertId }, { status: 201 });
+        return NextResponse.json({ id: resultId }, { status: 201 });
     } catch (error) {
         if (storedFile?.filePath) {
             await fs.unlink(storedFile.filePath).catch((cleanupError) => {
