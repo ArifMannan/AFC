@@ -127,6 +127,16 @@
     width: 100%;
 }
 
+.nativeSelect {
+    width: 100%;
+    min-height: 32px;
+    padding: 4px 10px;
+    border: 1px solid #d9d9d9;
+    border-radius: 6px;
+    background: #fff;
+    color: #20372a;
+}
+
 .uploadField {
     display: grid;
     gap: 7px;

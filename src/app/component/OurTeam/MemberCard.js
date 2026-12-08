@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 import styles from "./MemberCard.module.css";
 
@@ -41,7 +42,17 @@ export default function MemberCard({ member, compact = false }) {
             </div>
             <div className={styles.details}>
                 <h3>{member.name}</h3>
-                {member.role && <p>{member.role}</p>}
+                {member.role && <p className={styles.clubDesignation}>{member.role}</p>}
+                {(member.profession || member.organization) && (
+                    <p className={styles.workInfo}>
+                        {member.profession && <span className={styles.workDesignation}>{member.profession}</span>}
+                        {member.profession && member.organization && <span className={styles.separator}> at </span>}
+                        {member.organization && <span className={styles.company}>{member.organization}</span>}
+                    </p>
+                )}
+                <Link href={`/our-members/${member.id}`} className={styles.seeMore}>
+                    See more
+                </Link>
             </div>
         </article>
     );

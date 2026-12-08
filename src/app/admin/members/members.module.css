@@ -96,6 +96,7 @@
 }
 
 .form input:not([type="file"]),
+.form textarea,
 .form select {
     width: 100%;
     min-height: 41px;
@@ -106,6 +107,12 @@
     color: #20372a;
     font: inherit;
     font-size: 13px;
+}
+
+.form textarea,
+.memberEdit textarea {
+    resize: vertical;
+    font: inherit;
 }
 
 .form input:focus,
@@ -312,7 +319,8 @@
     font-weight: 650;
 }
 
-.memberEdit input:not([type="file"]) {
+.memberEdit input:not([type="file"]),
+.memberEdit textarea {
     width: 100%;
     min-height: 36px;
     padding: 8px 10px;

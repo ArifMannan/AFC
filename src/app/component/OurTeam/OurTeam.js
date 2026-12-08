@@ -44,7 +44,7 @@ const OurTeam = () => {
     <section className={`container py-5 ${styles.section}`}>
       <div className={styles.heading}>
         <p>Our people</p>
-        <h2>Meet Our Members</h2>
+        <h2>Meet Our Team</h2>
         <span>Get to know the people working together for our community.</span>
       </div>
 

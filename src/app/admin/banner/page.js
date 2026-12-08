@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Cropper from "react-easy-crop";
 import Image from "next/image";
-import { Button, Form, Input, InputNumber, Modal, Popconfirm, Space, Table, Tag } from "antd";
+import { Button, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Table, Tag } from "antd";
 import getBannerCropBlob from "@/app/component/CropedImage/getBannerCropBlob";
 import styles from "./banner.module.css";
 
@@ -25,6 +25,8 @@ export default function AdminBanner() {
     const [crop, setCrop] = useState({ x: 0, y: 0 });
     const [zoom, setZoom] = useState(1);
     const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
+    const [galleryEvents, setGalleryEvents] = useState([]);
+    const [editingBanner, setEditingBanner] = useState(null);
 
     useEffect(() => {
         if (!croppedPreview) return undefined;
@@ -49,6 +51,13 @@ export default function AdminBanner() {
         loadBanners();
     }, [loadBanners]);
 
+    useEffect(() => {
+        fetch("/api/gallery", { cache: "no-store" })
+            .then((response) => response.ok ? response.json() : { events: [] })
+            .then((data) => setGalleryEvents(Array.isArray(data.events) ? data.events : []))
+            .catch(() => setGalleryEvents([]));
+    }, []);
+
     function clearImageSelection() {
         setImageSource("");
         setCroppedImage(null);
@@ -61,7 +70,29 @@ export default function AdminBanner() {
     function openAddModal() {
         form.resetFields();
         form.setFieldsValue({ seq_id: bannerData.length + 1 });
+        setEditingBanner(null);
         clearImageSelection();
+        setError("");
+        setSuccess("");
+        setOpen(true);
+    }
+
+    function openEditModal(banner) {
+        form.resetFields();
+        form.setFieldsValue({
+            title: banner.title,
+            sub_title: banner.sub_title || "",
+            link: banner.link || "",
+            excerpt: banner.excerpt || "",
+            content: banner.content || "",
+            event_date: banner.event_date ? String(banner.event_date).slice(0, 10) : "",
+            location: banner.location || "",
+            gallery_event_id: banner.gallery_event_id ? String(banner.gallery_event_id) : undefined,
+            seq_id: banner.seq_id,
+        });
+        setEditingBanner(banner);
+        clearImageSelection();
+        setCroppedPreview(banner.image_path);
         setError("");
         setSuccess("");
         setOpen(true);
@@ -116,8 +147,8 @@ export default function AdminBanner() {
         }
     }
 
-    async function handleAdd(values) {
-        if (!croppedImage) {
+    async function handleSave(values) {
+        if (!editingBanner && !croppedImage) {
             setError("Choose and crop a banner image before saving.");
             return;
         }
@@ -130,15 +161,34 @@ export default function AdminBanner() {
             formData.append("title", values.title.trim());
             formData.append("sub_title", (values.sub_title || "").trim());
             formData.append("link", (values.link || "").trim());
+            formData.append("excerpt", (values.excerpt || "").trim());
+            formData.append("content", (values.content || "").trim());
+            formData.append("event_date", values.event_date || "");
+            formData.append("location", (values.location || "").trim());
+            formData.append("gallery_event_id", values.gallery_event_id ? String(values.gallery_event_id) : "");
             formData.append("seq_id", String(values.seq_id));
-            formData.append("image", croppedImage);
+            if (croppedImage) formData.append("image", croppedImage);
 
-            const response = await fetch("/api/banner", { method: "POST", body: formData });
+            const response = await fetch("/api/banner", {
+                method: editingBanner ? "PUT" : "POST",
+                body: editingBanner
+                    ? (() => {
+                        formData.append("action", "edit");
+                        formData.append("id", String(editingBanner.id));
+                        return formData;
+                    })()
+                    : formData,
+            });
             const data = await response.json();
             if (!response.ok) throw new Error(data.error || "Unable to save banner");
 
-            setSuccess("Banner uploaded and activated.");
+            setSuccess(editingBanner
+                ? (data.cleanupWarning
+                    ? "Banner updated, but the previous image could not be removed."
+                    : "Banner updated.")
+                : "Banner uploaded and activated.");
             setOpen(false);
+            setEditingBanner(null);
             form.resetFields();
             clearImageSelection();
             await loadBanners();
@@ -238,6 +288,13 @@ export default function AdminBanner() {
                     <Button
                         size="small"
                         disabled={busyId === banner.id}
+                        onClick={() => openEditModal(banner)}
+                    >
+                        Edit
+                    </Button>
+                    <Button
+                        size="small"
+                        disabled={busyId === banner.id}
                         onClick={() => toggleActive(banner)}
                     >
                         {banner.is_active ? "Deactivate" : "Activate"}
@@ -286,7 +343,7 @@ export default function AdminBanner() {
             </section>
 
             <Modal
-                title="Add homepage banner"
+                title={editingBanner ? "Edit homepage banner" : "Add homepage banner"}
                 open={open}
                 onCancel={() => {
                     if (saving) return;
@@ -305,7 +362,7 @@ export default function AdminBanner() {
                 <Form
                     form={form}
                     layout="vertical"
-                    onFinish={handleAdd}
+                    onFinish={handleSave}
                     initialValues={{ seq_id: bannerData.length + 1 }}
                 >
                     <div className={styles.formGrid}>
@@ -332,6 +389,32 @@ export default function AdminBanner() {
                             <Input maxLength={500} placeholder="/our-members or https://example.com" />
                         </Form.Item>
                     </div>
+                    <div className={styles.formGrid}>
+                        <Form.Item name="excerpt" label="Short summary">
+                            <Input.TextArea maxLength={500} rows={3} placeholder="A short introduction for the story page" />
+                        </Form.Item>
+                        <Form.Item name="location" label="Event location">
+                            <Input maxLength={255} placeholder="Venue or location" />
+                        </Form.Item>
+                    </div>
+                    <div className={styles.formGrid}>
+                        <Form.Item name="event_date" label="Event date">
+                            <Input type="date" />
+                        </Form.Item>
+                        <Form.Item name="gallery_event_id" label="Linked photo album">
+                            <Select
+                                allowClear
+                                placeholder="No gallery album"
+                                options={galleryEvents.map((event) => ({
+                                    value: String(event.id),
+                                    label: `${event.title}${event.event_date ? ` · ${event.event_date}` : ""}`,
+                                }))}
+                            />
+                        </Form.Item>
+                    </div>
+                    <Form.Item name="content" label="Full story / event details">
+                        <Input.TextArea rows={7} placeholder="Write the complete event or announcement here. Separate paragraphs with blank lines." />
+                    </Form.Item>
 
                     <div className={styles.uploadField}>
                         <label htmlFor="banner-image">Banner image</label>
@@ -388,7 +471,7 @@ export default function AdminBanner() {
                             Cancel
                         </Button>
                         <Button type="primary" htmlType="submit" loading={saving}>
-                            Upload and activate
+                            {editingBanner ? "Save changes" : "Upload and activate"}
                         </Button>
                     </div>
                 </Form>

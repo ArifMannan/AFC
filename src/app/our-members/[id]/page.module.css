@@ -1,0 +1,237 @@
+.page {
+    min-height: 100vh;
+    padding: 140px clamp(16px, 5vw, 72px) 72px;
+    background: #f4f8f5;
+}
+
+.backLink {
+    display: block;
+    max-width: 1120px;
+    margin: 0 auto 18px;
+    color: #28623d;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.profile {
+    max-width: 1120px;
+    margin: 0 auto;
+    overflow: hidden;
+    border: 1px solid #e2ebe4;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 16px 44px rgb(24 64 39 / 8%);
+}
+
+.hero {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    align-items: center;
+    gap: 28px;
+    padding: 34px;
+    background: linear-gradient(135deg, #eff8f1, #fff);
+}
+
+.photo {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border: 6px solid #fff;
+    border-radius: 50%;
+    background: #dceee1;
+    color: #28623d;
+    box-shadow: 0 12px 30px rgb(31 79 48 / 16%);
+}
+
+.photo img {
+    object-fit: cover;
+}
+
+.photo span {
+    font-size: 54px;
+    font-weight: 800;
+}
+
+.identity {
+    min-width: 0;
+}
+
+.status {
+    display: inline-block;
+    margin-bottom: 8px;
+    padding: 7px 11px;
+    border-radius: 999px;
+    background: #dff1e4;
+    color: #27623c;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.leadership {
+    margin: 0 0 5px;
+    color: #398052;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+}
+
+.identity h1 {
+    margin: 0;
+    color: #173d2b;
+    font-size: clamp(30px, 5vw, 48px);
+    line-height: 1.1;
+}
+
+.identity h2 {
+    margin: 9px 0 0;
+    color: #607066;
+    font-size: 17px;
+}
+
+.since {
+    margin: 10px 0 0;
+    color: #7c8a80;
+    font-size: 13px;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 34px;
+    padding: 34px;
+}
+
+.sidebar,
+.content section,
+.messageCard {
+    border: 1px solid #e5ece6;
+    border-radius: 12px;
+    background: #fbfdfb;
+}
+
+.sidebar {
+    align-self: start;
+    padding: 20px;
+}
+
+.sidebar h3,
+.content h3 {
+    margin: 0 0 14px;
+    color: #214b31;
+    font-size: 18px;
+}
+
+.sidebar dl {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+}
+
+.sidebar dt {
+    color: #89958d;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.sidebar dd {
+    margin: 3px 0 0;
+    color: #314938;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.content {
+    display: grid;
+    gap: 16px;
+}
+
+.content section {
+    padding: 20px;
+}
+
+.content section p,
+.content section li {
+    color: #617068;
+    font-size: 14px;
+    line-height: 1.75;
+}
+
+.content section p {
+    margin: 0;
+}
+
+.content ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.messageCard {
+    margin: 0;
+    padding: 22px;
+    border-left: 4px solid #398052;
+    color: #31533e;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.6;
+}
+
+.connect {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.connect span {
+    color: #398052;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.message {
+    display: grid;
+    min-height: 220px;
+    place-content: center;
+    gap: 12px;
+    color: #718078;
+    text-align: center;
+}
+
+.message p {
+    margin: 0;
+}
+
+.message a {
+    color: #28623d;
+    font-weight: 700;
+}
+
+@media (max-width: 760px) {
+    .page {
+        padding-top: 120px;
+    }
+
+    .hero,
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    .hero {
+        justify-items: center;
+        text-align: center;
+    }
+
+    .photo {
+        width: 180px;
+        height: 180px;
+    }
+
+    .layout {
+        gap: 18px;
+        padding: 20px;
+    }
+}

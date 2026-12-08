@@ -45,7 +45,7 @@ export default function TeamPage() {
                 return {
                     ...category,
                     members: category.members.filter((member) => (
-                        `${member.name} ${member.role}`.toLowerCase().includes(query)
+                        `${member.name} ${member.role} ${member.profession || ""} ${member.organization || ""}`.toLowerCase().includes(query)
                     )),
                 };
             })

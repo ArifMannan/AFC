@@ -13,6 +13,18 @@ export default function AdminMembers() {
     const [categoryOrder, setCategoryOrder] = useState(4);
     const [memberName, setMemberName] = useState("");
     const [memberRole, setMemberRole] = useState("");
+    const [profileStatus, setProfileStatus] = useState("Active Member");
+    const [leadershipTeam, setLeadershipTeam] = useState("");
+    const [memberSince, setMemberSince] = useState("");
+    const [profession, setProfession] = useState("");
+    const [organization, setOrganization] = useState("");
+    const [education, setEducation] = useState("");
+    const [location, setLocation] = useState("");
+    const [aboutMe, setAboutMe] = useState("");
+    const [career, setCareer] = useState("");
+    const [journey, setJourney] = useState("");
+    const [clubContributions, setClubContributions] = useState("");
+    const [memberMessage, setMemberMessage] = useState("");
     const [memberCategory, setMemberCategory] = useState("");
     const [memberOrder, setMemberOrder] = useState(1);
     const [editingMember, setEditingMember] = useState(null);
@@ -140,6 +152,18 @@ export default function AdminMembers() {
                         sort_order: Number(memberOrder),
                         image_path: uploadedImage.secure_url,
                         public_id: uploadedImage.public_id,
+                        profile_status: profileStatus,
+                        leadership_team: leadershipTeam,
+                        member_since: memberSince,
+                        profession,
+                        organization,
+                        education,
+                        location,
+                        about_me: aboutMe,
+                        career,
+                        journey,
+                        club_contributions: clubContributions,
+                        member_message: memberMessage,
                     }),
                 });
                 data = await response.json();
@@ -149,6 +173,18 @@ export default function AdminMembers() {
                 formData.append("name", memberName);
                 formData.append("role", memberRole);
                 formData.append("sort_order", String(memberOrder));
+                formData.append("profile_status", profileStatus);
+                formData.append("leadership_team", leadershipTeam);
+                formData.append("member_since", memberSince);
+                formData.append("profession", profession);
+                formData.append("organization", organization);
+                formData.append("education", education);
+                formData.append("location", location);
+                formData.append("about_me", aboutMe);
+                formData.append("career", career);
+                formData.append("journey", journey);
+                formData.append("club_contributions", clubContributions);
+                formData.append("member_message", memberMessage);
                 formData.append("image", image);
 
                 response = await fetch("/api/members", { method: "POST", body: formData });
@@ -159,6 +195,18 @@ export default function AdminMembers() {
             setMemberName("");
             setMemberRole("");
             setMemberOrder(1);
+            setProfileStatus("Active Member");
+            setLeadershipTeam("");
+            setMemberSince("");
+            setProfession("");
+            setOrganization("");
+            setEducation("");
+            setLocation("");
+            setAboutMe("");
+            setCareer("");
+            setJourney("");
+            setClubContributions("");
+            setMemberMessage("");
             setImage(null);
             if (imageInputRef.current) imageInputRef.current.value = "";
             setSuccess("Member added and activated.");
@@ -192,9 +240,22 @@ export default function AdminMembers() {
     function startMemberEdit(member) {
         setEditingMember({
             id: member.id,
+            category_id: String(member.category_id),
             name: member.name,
             role: member.role || "",
             photo: null,
+            profile_status: member.profile_status || "Active Member",
+            leadership_team: member.leadership_team || "",
+            member_since: member.member_since || "",
+            profession: member.profession || "",
+            organization: member.organization || "",
+            education: member.education || "",
+            location: member.location || "",
+            about_me: member.about_me || "",
+            career: member.career || "",
+            journey: member.journey || "",
+            club_contributions: member.club_contributions || "",
+            member_message: member.member_message || "",
         });
         setEditingOrder(null);
         setError("");
@@ -240,8 +301,21 @@ export default function AdminMembers() {
                         action: "edit",
                         type: "member",
                         id: editingMember.id,
+                        category_id: Number(editingMember.category_id),
                         name: editingMember.name,
                         role: editingMember.role,
+                        profile_status: editingMember.profile_status,
+                        leadership_team: editingMember.leadership_team,
+                        member_since: editingMember.member_since,
+                        profession: editingMember.profession,
+                        organization: editingMember.organization,
+                        education: editingMember.education,
+                        location: editingMember.location,
+                        about_me: editingMember.about_me,
+                        career: editingMember.career,
+                        journey: editingMember.journey,
+                        club_contributions: editingMember.club_contributions,
+                        member_message: editingMember.member_message,
                         ...uploadedImage,
                     }),
                 });
@@ -249,8 +323,21 @@ export default function AdminMembers() {
                 const formData = new FormData();
                 formData.append("action", "edit");
                 formData.append("id", String(editingMember.id));
+                formData.append("category_id", editingMember.category_id);
                 formData.append("name", editingMember.name);
                 formData.append("role", editingMember.role);
+                formData.append("profile_status", editingMember.profile_status);
+                formData.append("leadership_team", editingMember.leadership_team);
+                formData.append("member_since", editingMember.member_since);
+                formData.append("profession", editingMember.profession);
+                formData.append("organization", editingMember.organization);
+                formData.append("education", editingMember.education);
+                formData.append("location", editingMember.location);
+                formData.append("about_me", editingMember.about_me);
+                formData.append("career", editingMember.career);
+                formData.append("journey", editingMember.journey);
+                formData.append("club_contributions", editingMember.club_contributions);
+                formData.append("member_message", editingMember.member_message);
                 if (editingMember.photo) formData.append("image", editingMember.photo);
                 response = await fetch("/api/members", { method: "PUT", body: formData });
             }
@@ -443,6 +530,60 @@ export default function AdminMembers() {
                     </div>
                     <div className={styles.fields}>
                         <label>
+                            Profile status
+                            <input value={profileStatus} onChange={(event) => setProfileStatus(event.target.value)} maxLength={80} />
+                        </label>
+                        <label>
+                            Leadership team / title
+                            <input value={leadershipTeam} onChange={(event) => setLeadershipTeam(event.target.value)} maxLength={150} />
+                        </label>
+                    </div>
+                    <div className={styles.fields}>
+                        <label>
+                            Member since
+                            <input value={memberSince} onChange={(event) => setMemberSince(event.target.value)} maxLength={80} placeholder="2018" />
+                        </label>
+                        <label>
+                            Work designation
+                            <input value={profession} onChange={(event) => setProfession(event.target.value)} maxLength={150} />
+                        </label>
+                    </div>
+                    <div className={styles.fields}>
+                        <label>
+                            Company
+                            <input value={organization} onChange={(event) => setOrganization(event.target.value)} maxLength={150} />
+                        </label>
+                        <label>
+                            Education
+                            <input value={education} onChange={(event) => setEducation(event.target.value)} maxLength={150} />
+                        </label>
+                    </div>
+                    <label>
+                        Location
+                        <input value={location} onChange={(event) => setLocation(event.target.value)} maxLength={150} />
+                    </label>
+                    <label>
+                        About me
+                        <textarea value={aboutMe} onChange={(event) => setAboutMe(event.target.value)} rows={4} />
+                    </label>
+                    <label>
+                        Career &amp; business (one item per line)
+                        <textarea value={career} onChange={(event) => setCareer(event.target.value)} rows={4} />
+                    </label>
+                    <label>
+                        My journey
+                        <textarea value={journey} onChange={(event) => setJourney(event.target.value)} rows={4} />
+                    </label>
+                    <label>
+                        Club contributions (one item per line)
+                        <textarea value={clubContributions} onChange={(event) => setClubContributions(event.target.value)} rows={4} />
+                    </label>
+                    <label>
+                        Message to members
+                        <textarea value={memberMessage} onChange={(event) => setMemberMessage(event.target.value)} rows={3} />
+                    </label>
+                    <div className={styles.fields}>
+                        <label>
                             Display order
                             <input
                                 type="number"
@@ -614,6 +755,20 @@ export default function AdminMembers() {
                                                     <form className={styles.memberEdit} onSubmit={saveMemberProfile}>
                                                         <div className={styles.fields}>
                                                             <label>
+                                                                Category
+                                                                <select
+                                                                    value={editingMember.category_id}
+                                                                    onChange={(event) => setEditingMember({ ...editingMember, category_id: event.target.value })}
+                                                                    required
+                                                                >
+                                                                    {categories.map((category) => (
+                                                                        <option key={category.id} value={String(category.id)}>
+                                                                            {category.name}{category.is_active ? "" : " (Inactive)"}
+                                                                        </option>
+                                                                    ))}
+                                                                </select>
+                                                            </label>
+                                                            <label>
                                                                 Member name
                                                                 <input
                                                                     value={editingMember.name}
@@ -631,6 +786,24 @@ export default function AdminMembers() {
                                                                 />
                                                             </label>
                                                         </div>
+                                                        <div className={styles.fields}>
+                                                            <label>Profile status<input value={editingMember.profile_status} onChange={(event) => setEditingMember({ ...editingMember, profile_status: event.target.value })} /></label>
+                                                            <label>Leadership team<input value={editingMember.leadership_team} onChange={(event) => setEditingMember({ ...editingMember, leadership_team: event.target.value })} /></label>
+                                                        </div>
+                                                        <div className={styles.fields}>
+                                                            <label>Member since<input value={editingMember.member_since} onChange={(event) => setEditingMember({ ...editingMember, member_since: event.target.value })} /></label>
+                                                            <label>Work designation<input value={editingMember.profession} onChange={(event) => setEditingMember({ ...editingMember, profession: event.target.value })} /></label>
+                                                        </div>
+                                                        <div className={styles.fields}>
+                                                            <label>Company<input value={editingMember.organization} onChange={(event) => setEditingMember({ ...editingMember, organization: event.target.value })} /></label>
+                                                            <label>Education<input value={editingMember.education} onChange={(event) => setEditingMember({ ...editingMember, education: event.target.value })} /></label>
+                                                        </div>
+                                                        <label>Location<input value={editingMember.location} onChange={(event) => setEditingMember({ ...editingMember, location: event.target.value })} /></label>
+                                                        <label>About me<textarea value={editingMember.about_me} onChange={(event) => setEditingMember({ ...editingMember, about_me: event.target.value })} rows={3} /></label>
+                                                        <label>Career &amp; business<textarea value={editingMember.career} onChange={(event) => setEditingMember({ ...editingMember, career: event.target.value })} rows={3} /></label>
+                                                        <label>My journey<textarea value={editingMember.journey} onChange={(event) => setEditingMember({ ...editingMember, journey: event.target.value })} rows={3} /></label>
+                                                        <label>Club contributions<textarea value={editingMember.club_contributions} onChange={(event) => setEditingMember({ ...editingMember, club_contributions: event.target.value })} rows={3} /></label>
+                                                        <label>Message to members<textarea value={editingMember.member_message} onChange={(event) => setEditingMember({ ...editingMember, member_message: event.target.value })} rows={2} /></label>
                                                         <label>
                                                             Replace profile photo
                                                             <input

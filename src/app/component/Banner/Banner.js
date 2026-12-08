@@ -8,6 +8,7 @@ import "swiper/css/pagination";
 import "swiper/css/navigation";
 import "swiper/css/effect-fade";
 import Image from "next/image";
+import Link from "next/link";
 
 const fallbackBanners = [
     {
@@ -103,14 +104,12 @@ export default function Banner() {
                             <div className="banner-content" data-swiper-parallax="-300">
                                 <span className="pretitle">{banner.sub_title || "Welcome To Our club"}</span>
                                 <h1 className="banner-heading">{banner.title}</h1>
-                                {banner.link && (
-                                    <a
-                                        className="cmn-button cmn-button--secondary text-light"
-                                        href={banner.link}
-                                    >
-                                        See more
-                                    </a>
-                                )}
+                                <Link
+                                    className="cmn-button cmn-button--secondary text-light"
+                                    href={`/banner/${banner.id}`}
+                                >
+                                    See more
+                                </Link>
                             </div>
                         </div>
                     </SwiperSlide>
