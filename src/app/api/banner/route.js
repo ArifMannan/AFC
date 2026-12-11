@@ -12,6 +12,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_IMAGE_SIZE = 8 * 1024 * 1024;
+const MAX_STORY_SIZE = 60 * 1024;
 const DEFAULT_BANNERS = [
     {
         seqId: 1,
@@ -232,6 +233,9 @@ export async function POST(request) {
         if (excerpt.length > 500 || location.length > 255) {
             return failure("Banner summary or location is too long", 400);
         }
+        if (Buffer.byteLength(content, "utf8") > MAX_STORY_SIZE) {
+            return failure("Full story must be smaller than 60 KB", 400);
+        }
         if (eventDate && !/^\d{4}-\d{2}-\d{2}$/.test(eventDate)) {
             return failure("Choose a valid event date", 400);
         }
@@ -338,6 +342,9 @@ export async function PUT(request) {
             }
             if (excerpt.length > 500 || location.length > 255) {
                 return failure("Banner summary or location is too long", 400);
+            }
+            if (Buffer.byteLength(content, "utf8") > MAX_STORY_SIZE) {
+                return failure("Full story must be smaller than 60 KB", 400);
             }
             if (eventDate && !/^\d{4}-\d{2}-\d{2}$/.test(eventDate)) {
                 return failure("Choose a valid event date", 400);

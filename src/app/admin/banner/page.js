@@ -5,6 +5,7 @@ import Cropper from "react-easy-crop";
 import Image from "next/image";
 import { Button, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Table, Tag } from "antd";
 import getBannerCropBlob from "@/app/component/CropedImage/getBannerCropBlob";
+import StoryEditor from "./StoryEditor";
 import styles from "./banner.module.css";
 
 const MAX_SOURCE_SIZE = 15 * 1024 * 1024;
@@ -413,7 +414,7 @@ export default function AdminBanner() {
                         </Form.Item>
                     </div>
                     <Form.Item name="content" label="Full story / event details">
-                        <Input.TextArea rows={7} placeholder="Write the complete event or announcement here. Separate paragraphs with blank lines." />
+                        <StoryEditor />
                     </Form.Item>
 
                     <div className={styles.uploadField}>

@@ -127,6 +127,189 @@
     width: 100%;
 }
 
+.storyEditor {
+    display: grid;
+    gap: 10px;
+}
+
+.editorToolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.editorButton {
+    min-height: 32px;
+    padding: 5px 10px;
+    border: 1px solid #dce5dd;
+    border-radius: 6px;
+    background: #fff;
+    color: #285d3b;
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.editorButton:hover,
+.editorButton:focus-visible {
+    border-color: #398052;
+    background: #eff7f0;
+}
+
+.editorButtonActive {
+    border-color: #398052;
+    background: #e7f2e9;
+    color: #174b2b;
+}
+
+.editorButton:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.editorSurface {
+    overflow: hidden;
+    border: 1px solid #d9d9d9;
+    border-radius: 6px;
+    background: #fff;
+}
+
+.editorSurface:focus-within {
+    border-color: #398052;
+    box-shadow: 0 0 0 2px rgb(57 128 82 / 12%);
+}
+
+.editorSurface :global(.tiptap) {
+    width: 100%;
+    min-height: 240px;
+    padding: 12px;
+    color: #20372a;
+    font: inherit;
+    line-height: 1.65;
+    outline: none;
+}
+
+.editorSurface :global(.tiptap) > * + * {
+    margin-top: 0.75em;
+}
+
+.editorSurface :global(.tiptap h1),
+.editorSurface :global(.tiptap h2),
+.editorSurface :global(.tiptap h3),
+.previewContent h1,
+.previewContent h2,
+.previewContent h3 {
+    color: #20372a;
+    line-height: 1.3;
+}
+
+.editorSurface :global(.tiptap h1),
+.previewContent h1 {
+    font-size: 1.8rem;
+}
+
+.editorSurface :global(.tiptap h2),
+.previewContent h2 {
+    font-size: 1.5rem;
+}
+
+.editorSurface :global(.tiptap h3),
+.previewContent h3 {
+    font-size: 1.25rem;
+}
+
+.editorSurface :global(.tiptap ul),
+.editorSurface :global(.tiptap ol),
+.previewContent ul,
+.previewContent ol {
+    margin: 0.65em 0 1em;
+    padding-left: 1.5em;
+    list-style-position: outside;
+}
+
+.editorSurface :global(.tiptap ul),
+.previewContent ul {
+    list-style-type: disc;
+}
+
+.editorSurface :global(.tiptap ol),
+.previewContent ol {
+    list-style-type: decimal;
+}
+
+.editorSurface :global(.tiptap li),
+.previewContent li {
+    display: list-item;
+    padding-left: 0.3em;
+    margin: 0.35em 0;
+}
+
+.previewContent li::marker {
+    color: #398052;
+    font-weight: 700;
+}
+
+.editorSurface :global(.tiptap blockquote) {
+    padding-left: 14px;
+    border-left: 3px solid #75a982;
+    color: #526056;
+}
+
+.storyPreview {
+    padding: 14px 16px;
+    border: 1px solid #e6ebe7;
+    border-radius: 8px;
+    background: #fbfcfb;
+}
+
+.previewLabel {
+    display: block;
+    margin-bottom: 10px;
+    color: #398052;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.previewContent {
+    color: #344238;
+    line-height: 1.75;
+}
+
+.previewContent p {
+    margin: 0 0 12px;
+}
+
+.previewContent p:last-child {
+    margin-bottom: 0;
+}
+
+.previewContent mark {
+    border-radius: 3px;
+    background: #fff0a8;
+    color: inherit;
+}
+
+.previewContent blockquote {
+    margin: 10px 0;
+    padding: 8px 14px;
+    border-left: 3px solid #75a982;
+    background: #f0f7f1;
+}
+
+.previewContent blockquote p {
+    margin: 0;
+}
+
+.previewEmpty,
+.editorHint {
+    margin: 0;
+    color: #738078;
+    font-size: 12px;
+}
+
 .nativeSelect {
     width: 100%;
     min-height: 32px;

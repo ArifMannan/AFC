@@ -7,6 +7,7 @@ import AppProviders from "./component/AppProviders";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata = {
+  metadataBase: new URL("https://futantaclub.com"),
   title: "AFC | Adarsha Futanta Club",
   description: "Adarsha Futanta Club",
 };
