@@ -6,12 +6,21 @@
 }
 
 .header {
+    position: relative;
+    overflow: hidden;
     margin-bottom: 24px;
+    padding: clamp(24px, 4vw, 38px);
+    border-radius: 16px;
+    background:
+        radial-gradient(circle at 90% 10%, rgb(131 182 139 / 28%), transparent 17rem),
+        linear-gradient(125deg, #123b2b, #246044);
+    color: #fff;
+    box-shadow: 0 16px 38px rgb(18 59 43 / 14%);
 }
 
 .eyebrow {
     margin: 0 0 6px;
-    color: #55705a;
+    color: #c3dfca;
     font-size: 0.78rem;
     font-weight: 700;
     letter-spacing: 0.1em;
@@ -20,22 +29,23 @@
 
 .header h1 {
     margin: 0 0 8px;
+    color: #fff;
     font-size: clamp(1.7rem, 3vw, 2.2rem);
 }
 
 .header > p:last-child {
     max-width: 760px;
     margin: 0;
-    color: #5e6872;
+    color: rgb(255 255 255 / 79%);
     line-height: 1.6;
 }
 
 .form {
     padding: 24px;
-    border: 1px solid #e3e8e4;
-    border-radius: 12px;
+    border: 1px solid #e1e9e2;
+    border-radius: 14px;
     background: #fff;
-    box-shadow: 0 8px 24px rgba(20, 54, 28, 0.04);
+    box-shadow: 0 12px 32px rgb(20 54 28 / 5%);
 }
 
 .formHeading {
@@ -117,6 +127,272 @@
     grid-column: 1 / -1;
 }
 
+.articleField {
+    min-width: 0;
+}
+
+.articleFieldHeading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+    color: #38434c;
+    font-size: 0.9rem;
+}
+
+.articleFieldHeading span {
+    color: #758079;
+    font-size: 0.79rem;
+    font-weight: 400;
+}
+
+.articleEditor {
+    display: grid;
+    gap: 10px;
+}
+
+.editorToolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 9px;
+    border: 1px solid #e0e8e1;
+    border-radius: 9px 9px 0 0;
+    background: #f7faf7;
+}
+
+.editorButton {
+    min-height: 34px;
+    min-width: 36px;
+    padding: 6px 9px;
+    border: 1px solid #dce5dd;
+    border-radius: 6px;
+    background: #fff;
+    color: #285d3b;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+
+.editorButton:hover,
+.editorButton:focus-visible {
+    border-color: #398052;
+    background: #eff7f0;
+}
+
+.editorButtonActive {
+    border-color: #398052;
+    background: #e7f2e9;
+    color: #174b2b;
+}
+
+.editorButton:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.editorTip {
+    margin-left: auto;
+    color: #78847b;
+    font-size: 0.76rem;
+}
+
+.editorSurface {
+    overflow: hidden;
+    margin-top: -10px;
+    border: 1px solid #e0e8e1;
+    border-top: 0;
+    border-radius: 0 0 9px 9px;
+    background: #fff;
+}
+
+.editorSurface:focus-within {
+    border-color: #527b58;
+    box-shadow: 0 0 0 2px rgb(82 123 88 / 12%);
+}
+
+.editorSurface :global(.tiptap) {
+    width: 100%;
+    min-height: 250px;
+    padding: 18px;
+    color: #344238;
+    font: inherit;
+    line-height: 1.75;
+    outline: none;
+}
+
+.editorSurface :global(.tiptap) > * + * {
+    margin-top: 0.8em;
+}
+
+.editorSurface :global(.tiptap) p.is-editor-empty:first-child::before {
+    float: left;
+    height: 0;
+    color: #9aa59c;
+    content: "Start with a strong opening paragraph...";
+    pointer-events: none;
+}
+
+.editorSurface :global(.tiptap) h1,
+.editorSurface :global(.tiptap) h2,
+.editorSurface :global(.tiptap) h3 {
+    color: #20372a;
+    line-height: 1.3;
+}
+
+.editorSurface :global(.tiptap) h1 {
+    font-size: 1.8rem;
+}
+
+.editorSurface :global(.tiptap) h2 {
+    font-size: 1.5rem;
+}
+
+.editorSurface :global(.tiptap) h3 {
+    font-size: 1.25rem;
+}
+
+.editorSurface :global(.tiptap) ul,
+.editorSurface :global(.tiptap) ol,
+.previewContent ul,
+.previewContent ol {
+    margin: 0.65em 0 1em;
+    padding-left: 1.5em;
+    list-style-position: outside;
+}
+
+.editorSurface :global(.tiptap) ul,
+.previewContent ul {
+    list-style-type: disc;
+}
+
+.editorSurface :global(.tiptap) ol,
+.previewContent ol {
+    list-style-type: decimal;
+}
+
+.editorSurface :global(.tiptap) li,
+.previewContent li {
+    display: list-item;
+    padding-left: 0.3em;
+    margin: 0.35em 0;
+}
+
+.previewContent li::marker {
+    color: #398052;
+    font-weight: 700;
+}
+
+.editorSurface :global(.tiptap) blockquote,
+.previewContent blockquote {
+    margin-left: 0;
+    padding: 10px 16px;
+    border-left: 3px solid #75a982;
+    border-radius: 0 6px 6px 0;
+    background: #f4f8f4;
+    color: #526056;
+}
+
+.editorSurface :global(.tiptap) hr,
+.previewContent hr {
+    border: 0;
+    border-top: 1px solid #dce5dd;
+}
+
+.editorFooter {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    color: #78847b;
+    font-size: 0.76rem;
+}
+
+.articlePreview {
+    padding: 16px 18px;
+    border: 1px solid #e4ebe5;
+    border-radius: 9px;
+    background: #fbfcfb;
+}
+
+.previewHeading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.previewHeading span {
+    color: #398052;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.previewHeading small {
+    color: #7a867d;
+    font-size: 0.75rem;
+}
+
+.previewContent {
+    color: #344238;
+    line-height: 1.75;
+}
+
+.previewContent > :first-child {
+    margin-top: 0;
+}
+
+.previewContent > :last-child {
+    margin-bottom: 0;
+}
+
+.previewContent p {
+    margin: 0 0 12px;
+}
+
+.previewContent h1,
+.previewContent h2,
+.previewContent h3 {
+    margin: 1.1em 0 0.55em;
+    color: #20372a;
+    line-height: 1.3;
+}
+
+.previewContent h1 {
+    font-size: 1.8rem;
+}
+
+.previewContent h2 {
+    font-size: 1.5rem;
+}
+
+.previewContent h3 {
+    font-size: 1.25rem;
+}
+
+.previewContent mark {
+    border-radius: 3px;
+    background: #fff1a8;
+}
+
+.previewContent pre {
+    overflow-x: auto;
+    padding: 12px;
+    border-radius: 7px;
+    background: #edf2ee;
+}
+
+.previewEmpty {
+    margin: 0;
+    color: #88948b;
+    font-size: 0.88rem;
+}
+
 .formActions,
 .cardActions {
     display: flex;
@@ -183,9 +459,16 @@
 
 .card {
     overflow: hidden;
-    border: 1px solid #e3e8e4;
-    border-radius: 10px;
+    border: 1px solid #e3eae4;
+    border-radius: 12px;
     background: #fff;
+    box-shadow: 0 8px 22px rgb(20 54 28 / 4%);
+    transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px rgb(20 54 28 / 9%);
 }
 
 .cover,
@@ -345,5 +628,14 @@
 
     .fields {
         grid-template-columns: 1fr;
+    }
+
+    .editorTip {
+        display: none;
+    }
+
+    .editorSurface :global(.tiptap) {
+        min-height: 210px;
+        padding: 14px;
     }
 }

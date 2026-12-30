@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import ArticleEditor from "./ArticleEditor";
 import styles from "./blogs.module.css";
 
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -26,6 +27,26 @@ function formatDate(value) {
     return Number.isNaN(date.getTime())
         ? "Date not set"
         : new Intl.DateTimeFormat("en-BD", { day: "numeric", month: "short", year: "numeric" }).format(date);
+}
+
+function articleSummary(value) {
+    try {
+        const document = JSON.parse(value || "");
+        if (document?.type === "doc" && Array.isArray(document.content)) {
+            const nodes = [document];
+            const text = [];
+            while (nodes.length) {
+                const node = nodes.pop();
+                if (["paragraph", "heading", "listItem", "blockquote"].includes(node?.type)) text.push(" ");
+                if (node?.type === "text" && typeof node.text === "string") text.push(node.text);
+                if (Array.isArray(node?.content)) nodes.push(...node.content.slice().reverse());
+            }
+            return text.join("").replace(/\s+/g, " ").trim().slice(0, 320);
+        }
+    } catch {
+        // Older posts store their body as plain text.
+    }
+    return String(value || "").replace(/\s+/g, " ").trim().slice(0, 320);
 }
 
 export default function AdminBlogs() {
@@ -429,17 +450,13 @@ export default function AdminBlogs() {
                                     placeholder="A short introduction shown on the blog cards"
                                 />
                             </label>
-                            <label className={styles.wideField}>
-                                Article text
-                                <textarea
-                                    value={content}
-                                    onChange={(event) => setContent(event.target.value)}
-                                    maxLength={100000}
-                                    rows={10}
-                                    required
-                                    placeholder="Write the article here. Separate paragraphs with a blank line."
-                                />
-                            </label>
+                            <div className={`${styles.wideField} ${styles.articleField}`}>
+                                <div className={styles.articleFieldHeading}>
+                                    <strong>Article text</strong>
+                                    <span>Write and format your story</span>
+                                </div>
+                                <ArticleEditor value={content} onChange={setContent} />
+                            </div>
                             <label>
                                 Cover image
                                 <input
@@ -569,7 +586,9 @@ export default function AdminBlogs() {
                                         <h3>{item.title}</h3>
                                         {itemType === "issue" && item.issue_number && <p className={styles.issueNumber}>{item.issue_number}</p>}
                                         <p className={styles.summary}>
-                                            {itemType === "post" ? item.excerpt || item.content : item.description || "Download this magazine issue as a PDF."}
+                                            {itemType === "post"
+                                                ? item.excerpt || articleSummary(item.content) || "Article content"
+                                                : item.description || "Download this magazine issue as a PDF."}
                                         </p>
                                         <time>{formatDate(item.published_at)}</time>
                                         {itemType === "issue" && (

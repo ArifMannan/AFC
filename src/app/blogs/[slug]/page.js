@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import StoryContent from "@/app/component/Banner/StoryContent";
 import styles from "./page.module.css";
 
 function formatDate(value) {
@@ -46,12 +47,6 @@ export default function BlogArticlePage() {
         };
     }, [slug]);
 
-    const paragraphs = (post?.content || "")
-        .replace(/\r\n/g, "\n")
-        .split(/\n{2,}/)
-        .map((paragraph) => paragraph.trim())
-        .filter(Boolean);
-
     return (
         <main className={styles.page}>
             <article className={styles.article}>
@@ -76,9 +71,7 @@ export default function BlogArticlePage() {
                             <Image src={post.cover_image_path} alt={post.title} width={1400} height={900} priority />
                         </div>
                         <div className={styles.content}>
-                            {paragraphs.map((paragraph, index) => (
-                                <p key={`${index}-${paragraph.slice(0, 20)}`}>{paragraph}</p>
-                            ))}
+                            <StoryContent content={post.content} />
                         </div>
                         <footer className={styles.footer}>
                             <span>Published by Adarsha Futanta Club</span>

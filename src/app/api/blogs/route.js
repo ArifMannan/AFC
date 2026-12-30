@@ -1,6 +1,6 @@
 import fs from "fs/promises";
 import path from "path";
-import { randomUUID } from "crypto";
+import { randomInt, randomUUID } from "crypto";
 import { getToken } from "next-auth/jwt";
 import { recordAdminAction } from "@/lib/adminTelemetry";
 import { hasAdminAccess } from "@/lib/authRoles";
@@ -15,6 +15,7 @@ export const dynamic = "force-dynamic";
 const MAX_IMAGE_SIZE = 8 * 1024 * 1024;
 const MAX_PDF_SIZE = 20 * 1024 * 1024;
 const MAX_ARTICLE_LENGTH = 100000;
+const MAX_ARTICLE_STORAGE_LENGTH = MAX_ARTICLE_LENGTH * 5;
 const IMAGE_TYPES = new Map([
     ["image/jpeg", {
         extension: "jpg",
@@ -37,6 +38,24 @@ function failure(message, status) {
     return NextResponse.json({ error: message }, { status });
 }
 
+async function insertWithGeneratedId(table, columns, values) {
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+        const id = randomInt(1, 2 ** 31);
+        try {
+            await executeQuery(
+                `INSERT INTO ${table} (id, ${columns})
+                 VALUES (?, ${values.map(() => "?").join(", ")})`,
+                [id, ...values]
+            );
+            return id;
+        } catch (error) {
+            if (error.code !== "ER_DUP_ENTRY" || attempt === 4) throw error;
+        }
+    }
+
+    throw new Error(`Unable to allocate an ID for ${table}`);
+}
+
 async function requireAdmin(request) {
     const token = await getToken({ req: request, secret: process.env.NEXTAUTH_SECRET });
     return hasAdminAccess(token?.role);
@@ -44,6 +63,31 @@ async function requireAdmin(request) {
 
 function normalizeText(value) {
     return typeof value === "string" ? value.trim() : "";
+}
+
+function isValidArticleContent(value) {
+    if (typeof value !== "string" || !value || value.length > MAX_ARTICLE_STORAGE_LENGTH) return false;
+
+    let text = value;
+    try {
+        const document = JSON.parse(value);
+        if (document?.type === "doc" && Array.isArray(document.content)) {
+            const nodes = [document];
+            const textParts = [];
+            while (nodes.length) {
+                const node = nodes.pop();
+                if (node?.type === "text" && typeof node.text === "string") {
+                    textParts.push(node.text);
+                }
+                if (Array.isArray(node?.content)) nodes.push(...node.content);
+            }
+            text = textParts.join("");
+        }
+    } catch {
+        // Existing articles are stored as plain text.
+    }
+
+    return text.trim().length > 0 && text.length <= MAX_ARTICLE_LENGTH;
 }
 
 function normalizePublishedAt(value) {
@@ -94,7 +138,7 @@ function validateContent(values, type, current = {}) {
         if (typeof excerpt !== "string" || excerpt.length > 500) {
             return { error: "Article summary must be 500 characters or fewer" };
         }
-        if (typeof content !== "string" || !content || content.length > MAX_ARTICLE_LENGTH) {
+        if (!isValidArticleContent(content)) {
             return { error: `Article content is required and must be ${MAX_ARTICLE_LENGTH} characters or fewer` };
         }
         return { title, excerpt, content, publishedAt, isActive };
@@ -318,10 +362,9 @@ export async function POST(request) {
         await ensureBlogTables();
         if (type === "post") {
             const slug = `${normalizeSlug(content.title)}-${randomUUID().slice(0, 8)}`;
-            const result = await executeQuery(
-                `INSERT INTO site_blog_posts
-                    (slug, title, excerpt, content, cover_image_path, cover_cloudinary_public_id, published_at, is_active)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+            const id = await insertWithGeneratedId(
+                "site_blog_posts",
+                "slug, title, excerpt, content, cover_image_path, cover_cloudinary_public_id, published_at, is_active",
                 [
                     slug,
                     content.title,
@@ -336,16 +379,14 @@ export async function POST(request) {
             await recordAdminAction(request, {
                 action: "create",
                 resource: "blog_post",
-                resourceId: result.insertId,
+                resourceId: id,
             });
-            return NextResponse.json({ id: result.insertId, slug }, { status: 201 });
+            return NextResponse.json({ id, slug }, { status: 201 });
         }
 
-        const result = await executeQuery(
-            `INSERT INTO site_magazine_issues
-                (title, issue_number, description, pdf_path, pdf_cloudinary_public_id,
-                 cover_image_path, cover_cloudinary_public_id, published_at, is_active)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        const id = await insertWithGeneratedId(
+            "site_magazine_issues",
+            "title, issue_number, description, pdf_path, pdf_cloudinary_public_id, cover_image_path, cover_cloudinary_public_id, published_at, is_active",
             [
                 content.title,
                 content.issueNumber,
@@ -361,9 +402,9 @@ export async function POST(request) {
         await recordAdminAction(request, {
             action: "create",
             resource: "magazine_issue",
-            resourceId: result.insertId,
+            resourceId: id,
         });
-        return NextResponse.json({ id: result.insertId }, { status: 201 });
+        return NextResponse.json({ id }, { status: 201 });
     } catch (error) {
         await cleanupStoredFiles(storedFiles);
         console.error("Unable to save blog or magazine content:", error);
