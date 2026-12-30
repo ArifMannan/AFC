@@ -1,0 +1,165 @@
+.share {
+    display: grid;
+    gap: 14px;
+    padding: 16px;
+    border-top: 1px solid #e6ece7;
+    border-bottom: 1px solid #e6ece7;
+    background: #fbfcfb;
+}
+
+.shareTop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.shareIntro {
+    display: grid;
+    gap: 4px;
+}
+
+.shareIntro strong {
+    color: #203326;
+    font-size: 0.94rem;
+}
+
+.shareIntro span {
+    color: #748077;
+    font-size: 0.78rem;
+}
+
+.shareActions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.shareActions[hidden] {
+    display: none;
+}
+
+.shareTrigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 9px 18px;
+    border: 1px solid #285d3b;
+    border-radius: 999px;
+    background: #285d3b;
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    transition: background 150ms ease, transform 150ms ease;
+}
+
+.shareTrigger:hover {
+    transform: translateY(-1px);
+    background: #1d4c2e;
+}
+
+.shareTrigger:focus-visible {
+    outline: 2px solid #398052;
+    outline-offset: 3px;
+}
+
+.shareTrigger svg {
+    width: 18px;
+    height: 18px;
+}
+
+.shareButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 8px 12px;
+    border: 1px solid #dfe7e0;
+    border-radius: 999px;
+    background: #fff;
+    color: #334238;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 150ms ease, transform 150ms ease;
+}
+
+.shareButton:hover {
+    transform: translateY(-1px);
+    background: #f3f7f3;
+}
+
+.shareButton:focus-visible {
+    outline: 2px solid #398052;
+    outline-offset: 2px;
+}
+
+.shareButton:disabled {
+    cursor: wait;
+    opacity: 0.6;
+}
+
+.facebook {
+    border-color: #d7e1f4;
+    color: #2555a1;
+}
+
+.whatsapp {
+    border-color: #cfe8d6;
+    color: #187640;
+}
+
+.telegram {
+    border-color: #d2e7f2;
+    color: #14749d;
+}
+
+.native {
+    border-color: #dce5dd;
+    color: #285d3b;
+}
+
+.copy {
+    background: #f5f8f5;
+}
+
+.status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+@media (max-width: 640px) {
+    .shareTop {
+        align-items: flex-start;
+    }
+
+    .shareActions {
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 420px) {
+    .shareTop {
+        align-items: center;
+    }
+
+    .shareIntro span {
+        max-width: 170px;
+    }
+
+    .shareTrigger {
+        flex-shrink: 0;
+    }
+}

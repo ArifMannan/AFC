@@ -1,85 +1,60 @@
-"use client";
+import { executeQuery } from "@/lib/db";
+import { ensureBlogTables } from "@/lib/blogStorage";
+import BlogArticleClient from "./BlogArticleClient";
 
-import { useEffect, useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
-import { useParams } from "next/navigation";
-import StoryContent from "@/app/component/Banner/StoryContent";
-import styles from "./page.module.css";
+const SITE_URL = "https://futantaclub.com";
+const DEFAULT_DESCRIPTION = "Stories and updates from Adarsha Futanta Club.";
 
-function formatDate(value) {
-    if (!value) return "Date not set";
-    const date = new Date(value);
-    return Number.isNaN(date.getTime())
-        ? "Date not set"
-        : new Intl.DateTimeFormat("en-BD", { day: "numeric", month: "long", year: "numeric" }).format(date);
-}
+export async function generateMetadata({ params }) {
+    const { slug } = await params;
+    try {
+        await ensureBlogTables();
+        const [post] = await executeQuery(
+            `SELECT title, excerpt, cover_image_path
+             FROM site_blog_posts WHERE slug = ? AND is_active = 1`,
+            [slug]
+        );
 
-export default function BlogArticlePage() {
-    const params = useParams();
-    const slug = typeof params.slug === "string" ? params.slug : "";
-    const [post, setPost] = useState(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(false);
-
-    useEffect(() => {
-        let isCurrent = true;
-
-        async function loadPost() {
-            setLoading(true);
-            setError(false);
-            try {
-                const response = await fetch(`/api/blogs/${encodeURIComponent(slug)}`, { cache: "no-store" });
-                const data = await response.json();
-                if (!response.ok) throw new Error(data.error || "Unable to load blog article");
-                if (isCurrent) setPost(data.post);
-            } catch (loadError) {
-                console.error("Unable to load blog article:", loadError);
-                if (isCurrent) setError(true);
-            } finally {
-                if (isCurrent) setLoading(false);
-            }
+        if (!post) {
+            return { title: "Article | Adarsha Futanta Club", description: DEFAULT_DESCRIPTION };
         }
 
-        if (slug) loadPost();
-        return () => {
-            isCurrent = false;
-        };
-    }, [slug]);
+        const title = post.title || "Adarsha Futanta Club";
+        const description = post.excerpt || DEFAULT_DESCRIPTION;
+        const pageUrl = `${SITE_URL}/blogs/${encodeURIComponent(slug)}`;
+        const images = post.cover_image_path
+            ? [{ url: post.cover_image_path, alt: title }]
+            : undefined;
 
-    return (
-        <main className={styles.page}>
-            <article className={styles.article}>
-                <Link className={styles.backLink} href="/blogs">← Back to Blogs &amp; Magazines</Link>
-                {loading ? (
-                    <div className={styles.loading} aria-label="Loading article" />
-                ) : error || !post ? (
-                    <div className={styles.errorState} role="alert">
-                        <h1>Article unavailable</h1>
-                        <p>This article may have been removed or is not currently published.</p>
-                        <Link href="/blogs">Browse all publications</Link>
-                    </div>
-                ) : (
-                    <>
-                        <header className={styles.header}>
-                            <p className={styles.eyebrow}>AFC · STORIES &amp; IDEAS</p>
-                            <h1>{post.title}</h1>
-                            {post.excerpt && <p className={styles.excerpt}>{post.excerpt}</p>}
-                            <time dateTime={post.published_at || undefined}>{formatDate(post.published_at)}</time>
-                        </header>
-                        <div className={styles.cover}>
-                            <Image src={post.cover_image_path} alt={post.title} width={1400} height={900} priority />
-                        </div>
-                        <div className={styles.content}>
-                            <StoryContent content={post.content} />
-                        </div>
-                        <footer className={styles.footer}>
-                            <span>Published by Adarsha Futanta Club</span>
-                            <Link href="/blogs">More stories <span aria-hidden="true">→</span></Link>
-                        </footer>
-                    </>
-                )}
-            </article>
-        </main>
-    );
+        return {
+            title,
+            description,
+            alternates: { canonical: pageUrl },
+            openGraph: {
+                type: "article",
+                url: pageUrl,
+                title,
+                description,
+                siteName: "Adarsha Futanta Club",
+                images,
+            },
+            twitter: {
+                card: images ? "summary_large_image" : "summary",
+                title,
+                description,
+                images: post.cover_image_path ? [post.cover_image_path] : undefined,
+            },
+        };
+    } catch (error) {
+        console.error("Unable to load blog article metadata:", error);
+        return {
+            title: "Article | Adarsha Futanta Club",
+            description: DEFAULT_DESCRIPTION,
+        };
+    }
+}
+
+export default async function BlogArticlePage({ params }) {
+    const { slug } = await params;
+    return <BlogArticleClient slug={slug} />;
 }

@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import StoryContent from "@/app/component/Banner/StoryContent";
+import ShareActions from "@/app/component/ShareActions";
 import styles from "./page.module.css";
 
 function formatDate(value) {
@@ -95,6 +96,11 @@ export default function BannerDetailClient({ id }) {
                                 </div>
                             </section>
                         )}
+
+                        <ShareActions
+                            title={story.title}
+                            text={story.excerpt || `Read "${story.title}" from Adarsha Futanta Club.`}
+                        />
 
                         <footer className={styles.footer}>
                             <span>Adarsha Futanta Club</span>
